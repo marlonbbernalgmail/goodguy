@@ -12,7 +12,6 @@ class AppLayout extends Component
      */
     public function render(): View
     {
-        // return view('layouts.app');
-        echo 'hi';
+        return view('layouts.app');
     }
 }

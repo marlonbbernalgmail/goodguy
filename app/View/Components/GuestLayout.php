@@ -12,7 +12,9 @@ class GuestLayout extends Component
      */
     public function render(): View
     {
-        // return view('layouts.guest');
-        echo 'hello';
+        return view('layouts.guest');
     }
 }
+//admin
+//admin@admin.com
+//admin123

@@ -15,8 +15,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    echo 'hi';
-    // return view('welcome');
+    return view('welcome');
 });
 
 Route::get('/dashboard', function () {

@@ -29,8 +29,15 @@
 
             <!-- Page Content -->
             <main>
-                {{ $slot }}
+                <!-- {{ $slot }} -->
+
+                <div id="app">
+                    <app></app>  
+                </div>
             </main>
+            <script src="{{mix('js/app.js')}}">
+
+            </script>
         </div>
     </body>
 </html>

@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import Main from "./vue/Main.vue";
 import DeliveryMain from "./vue/delivery/DeliveryMain.vue";
 import DeliveryNewBatch from "./vue/delivery/DeliveryNewBatch.vue";
+import DeliveryNewCustomer from "./vue/delivery/DeliveryNewCustomer.vue";
 
 const router = createRouter({
     history: createWebHistory(),
@@ -21,6 +22,11 @@ const router = createRouter({
             path: '/dashboard/delivery-new-batch',
             name: 'vue.delivery.new.batch',
             component: DeliveryNewBatch
+        },
+        {
+            path: '/dashboard/delivery-new-customer',
+            name: 'vue.delivery.new.customer',
+            component: DeliveryNewCustomer
         }, 
     ]
 })

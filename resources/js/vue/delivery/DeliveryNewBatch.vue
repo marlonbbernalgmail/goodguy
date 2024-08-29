@@ -9,7 +9,7 @@
     </div>
     <div class="flex justify-center mt-6">
         create new batch
-    </div>
+    </div>  
 </template>
 <script>
     export default {

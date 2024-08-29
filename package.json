@@ -16,6 +16,7 @@
         "vite": "^4.0.0"
     },
     "dependencies": {
+        "@inertiajs/vue3": "^1.2.0",
         "@vitejs/plugin-vue": "^4.6.0",
         "vue": "^3.2.36",
         "vue-router": "^4.2.5"

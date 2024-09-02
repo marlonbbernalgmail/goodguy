@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CustomerController;
 
 /*
 |--------------------------------------------------------------------------
@@ -27,6 +28,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/', function () {
         return inertia('App');
     });
+    Route::get('/delivery', function () {
+        return inertia('Delivery');
+    });
+    // Route::get('/customer-create', function () {
+    //     return inertia('CustomerCreate');
+    // });
+    Route::get('/customer-create', [CustomerController::class, 'index']);
+    Route::post('/customer-create', [CustomerController::class, 'create_customer']);
 });
 
 require __DIR__.'/auth.php';

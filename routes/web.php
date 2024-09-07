@@ -3,6 +3,8 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\BatchController;
+use App\Http\Controllers\DeliveryProductsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -36,6 +38,21 @@ Route::middleware('auth')->group(function () {
     // });
     Route::get('/customer-create', [CustomerController::class, 'index']);
     Route::post('/customer-create', [CustomerController::class, 'create_customer']);
+    Route::get('/batches', [BatchController::class, 'index']);
+    Route::post('/batch-create', [BatchController::class, 'create']);
+    Route::get('/batch', [BatchController::class, 'batch']);
+    // Route::get('/new-order', [BatchController::class, 'new_order']);
+    Route::post('/batch-add-customer', [BatchController::class, 'add_customer']);
+    Route::get('/create-order', [BatchController::class, 'create_order']);
+    Route::get('/delivery-products', [DeliveryProductsController::class, 'index']);
+    Route::post('/delivery-product-create', [DeliveryProductsController::class, 'create']);
+    Route::post('/add-customer-order', [BatchController::class, 'add_customer_order']);
+    Route::post('/delivery-update-qty', [BatchController::class, 'update_qty']);
+    Route::get('/batch-order-summary', [BatchController::class, 'batch_order_summary']);
+    
+    
+    
+    
 });
 
 require __DIR__.'/auth.php';

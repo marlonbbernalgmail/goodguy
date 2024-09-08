@@ -22,7 +22,6 @@
         "@vitejs/plugin-vue": "^4.6.0",
         "preline": "^2.4.1",
         "vue": "^3.2.36",
-        "vue-router": "^4.2.5",
-        "vue3-barcode-qrcode-reader": "^1.0.16"
+        "vue-router": "^4.2.5"
     }
 }

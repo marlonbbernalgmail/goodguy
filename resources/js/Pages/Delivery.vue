@@ -16,7 +16,6 @@
             Batches
         </a>
     </div>
-    <StreamBarcodeReader @decode="onDecode" @loaded="onLoaded">sfdfd</StreamBarcodeReader>
 </section>
 <Tav/>
 </template>
@@ -25,17 +24,7 @@
 </script>
 <script>
 import { Link } from '@inertiajs/vue3'
-import { StreamBarcodeReader } from "vue-barcode-reader";
     export default {
-        components: { Link, StreamBarcodeReader },
-        methods: {
-
-            onDecode: function () {
-            
-            },
-            onLoaded() {
-
-            }
-        },
+        components: { Link }
     }
 </script>

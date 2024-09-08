@@ -16,15 +16,40 @@
             Batches
         </a>
     </div>
+    <div>
+    scanner here
+    <StreamQrcodeBarcodeReader
+  capture="shoot"
+  @loaded="onLoaded"
+  @onloading="onLoading"
+  @result="onResult"
+/>
+</div>
 </section>
+
+
 <Tav/>
 </template>
 <script setup>
     import Tav from './Tav.vue'
 </script>
 <script>
-import { Link } from '@inertiajs/vue3'
+
+    import { Link } from '@inertiajs/vue3';
+    import { StreamQrcodeBarcodeReader} from 'vue3-barcode-qrcode-reader';
+
     export default {
-        components: { Link }
+        components: { Link },
+        methods: {
+            onLoaded: function() {
+
+            },
+            onLoading: function() {
+
+            },            
+            onResult: function(x) {
+                alert(x.text);
+            },
+        }
     }
 </script>

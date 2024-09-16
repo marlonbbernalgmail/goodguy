@@ -1,5 +1,9 @@
-<template> 
-    <Back/>
+<template>
+    <Tav/>
+    <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
+        <Back/>
+    </div>
+    
 
     <section class="grid place-items:center mt-6">
         <form @submit.prevent="submit" class="mx-auto p-4 mt-8">   
@@ -19,8 +23,6 @@
             </div>
         </section>
     </section>
-
-    <Tav/>
 </template>
 <script setup>
     import Back from '../Back.vue'

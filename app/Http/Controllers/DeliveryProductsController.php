@@ -26,4 +26,21 @@ class DeliveryProductsController extends Controller
             'delivery_price' => $request->input('delivery_price')
         ]);        
     }
+
+    public function edit(Request $request){
+
+        $product = DeliveryProduct::find($request->id);
+        return Inertia::render('DeliveryProducts/EditProduct',[
+            'product' => $product
+        ]);
+    }
+
+    public function update(Request $request){
+        DeliveryProduct::find($request->id)->update([
+            'name' => $request->product_name,
+            'pick_up_price' => $request->pick_up_price,
+            'delivery_price' => $request->delivery_price
+        ]);
+        return to_route('delivery-products');
+    }
 }

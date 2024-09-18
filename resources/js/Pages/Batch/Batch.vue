@@ -1,6 +1,5 @@
-<template> 
-    <Back/>
-
+<template>
+    <Tav/>
     <section class="grid place-items:center mt-6">
         <h3 class="text-2xl font-bold dark:text-white mx-auto">{{batch.name}}</h3>
         <div class="mx-auto mt-6">
@@ -40,8 +39,6 @@
             </Link>
         </div>
     </section>
-
-    <Tav/>
 </template>
 <script setup>
     import Back from '../Back.vue'

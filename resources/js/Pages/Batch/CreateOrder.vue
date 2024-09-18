@@ -1,5 +1,5 @@
 <template>
-    <Back/>
+    <Tav/>
     <section class="grid place-items:center mt-6">
         <h3 class="text-2xl font-bold dark:text-white mx-auto">{{batch_name}}</h3>
         <h3 class="text-2xl font-bold dark:text-white mx-auto">{{customer_name}}</h3>
@@ -34,7 +34,8 @@
                 <hr class="mb-2">
                 <div class="flex justify-between mb-6">
                     <div class="text-gray-700">
-                        <div>Date: 01/05/2023</div>
+                        <div class="bg-blue-100 text-blue-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">{{ customer_name }}</div>
+                        <div>{{ new Date().toLocaleString()}}</div>
                     </div>
                 </div>
                 <table class="w-full mb-8">
@@ -101,8 +102,6 @@
             </div>
         </div>
     </dialog>
-
-    <Tav/>
 </template>
 <script setup>
     import Back from '../Back.vue'

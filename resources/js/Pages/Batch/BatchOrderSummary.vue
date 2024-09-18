@@ -1,5 +1,5 @@
 <template> 
-    <Back/>
+    <Tav/>
     <section class="grid place-items:center mt-6">
         <h3 class="text-2xl font-bold dark:text-white mx-auto">{{batch_name}}</h3>
         <div class="p-8 mt-6">
@@ -15,11 +15,8 @@
         </div>
 
     </section>
-
-    <Tav/>
 </template>
 <script setup>
-    import Back from '../Back.vue'
     import Tav from '../Tav.vue'
     import { useForm } from '@inertiajs/vue3'
 

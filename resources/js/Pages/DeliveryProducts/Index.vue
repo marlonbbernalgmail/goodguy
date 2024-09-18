@@ -1,25 +1,9 @@
 <template> 
-    <Back/>
+    <Tav/>
     <section class="mt-8">
-        <form @submit.prevent="submit" class="max-w-sm mx-auto">
-            <div class="mb-5">
-                <label for="product_name" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Product Name</label>
-                <input v-model="form.product_name" type="text" id="product_name" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required />
-            </div>
-            <div class="mb-5">
-                <label for="pick_up_price" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Pick up Price</label>
-                <input v-model="form.pick_up_price" type="number" id="pick_up_price" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required />
-            </div>
-            <div class="mb-5">
-                <label for="delivery_price" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Delivery Price</label>
-                <input v-model="form.delivery_price" type="number" id="delivery_price" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required />
-            </div>
-            <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm w-full sm:w-auto px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">Submit</button>
-        </form>
-        <div v-if="form.wasSuccessful" class="p-4 mb-4 text-sm text-green-800 rounded-lg bg-green-50 dark:bg-gray-800 dark:text-green-400 max-w-sm mx-auto" role="alert">
-            <span class="font-medium">Product saved successfully!</span>
+        <div class="flex justify-center">
+            <ModalCreateProduct/>
         </div>
-
 
         <section class="max-w-sm mx-auto mt-10">
             <div class="relative overflow-x-auto">
@@ -37,7 +21,15 @@
                     <tbody>
                         <tr v-for="product in products.data" :key="product.id" class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
                             <td class="px-6 py-4">{{ product.name }}</td>
-                            <td class="px-6 py-4"></td>
+                            <td class="px-6 py-4">
+                                <Link
+                                    as="button"
+                                    class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+                                    :href="'/edit-delivery-product?id=' + product.id"
+                                >
+                                Edit
+                                </Link>
+                            </td>
                         </tr>
                     </tbody>
                 </table>
@@ -60,34 +52,22 @@
         </section>        
     </section>
 
-    <Tav/>
 </template>
 <script setup>
-    import Back from '../Back.vue'
     import Tav from '../Tav.vue'
-    import { useForm } from '@inertiajs/vue3'
-
-    const form = useForm({
-        product_name: null,
-        pick_up_price: null,
-        delivery_price: null
-    });
-
+    import { initFlowbite } from 'flowbite'
     const props = defineProps({
         products: Object
     });
-
-    function submit() {
-        form.post('/delivery-product-create', {
-            preserveScroll: true,
-            onSuccess: () => form.reset(),
-        });
-    }
 </script>
 
 <script>
     import { Link } from '@inertiajs/vue3'
+    import ModalCreateProduct from './ModalCreateProduct.vue'
     export default {
-        components: { Link }
+        components: { Link, ModalCreateProduct },
+        mounted() {
+            initFlowbite();
+        }
     }  
 </script>

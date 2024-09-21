@@ -51,13 +51,15 @@ class BatchController extends Controller
     // }
 
     public function add_customer(Request $r){
-        BatchCustomer::create(
-            [
-                'batch_id' => $r->batch_id,
-                'customer_id' => $r->customer_id,
-                'customer_name' => $r->customer_name
-            ]
-        );
+        BatchCustomer::firstOrCreate([
+            'batch_id' => $r->batch_id,
+            'customer_id' => $r->customer_id,
+        ], 
+        [
+            'batch_id' => $r->batch_id,
+            'customer_id' => $r->customer_id,
+            'customer_name' => $r->customer_name
+        ]);
     }
 
     public function create_order(Request $r)

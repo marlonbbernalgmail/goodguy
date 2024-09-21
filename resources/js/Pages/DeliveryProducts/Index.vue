@@ -34,27 +34,32 @@
                     </tbody>
                 </table>
             </div>
-            <nav aria-label="Page navigation example" class="mt-8 mx-auto">
-                <ul class="inline-flex -space-x-px text-sm">
-                    <li v-for="(link, index) in products.links" :key="index" :class="`page-item ${link.active ? 'active' : ''}`">
-                        <Link class="flex items-center justify-center px-3 h-8 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
-                            v-if="link.url !== null"
-                            :href="link.url"
-                            v-html="link.label">
-                        </Link>
-                        <div class="flex items-center justify-center px-3 h-8 leading-tight text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
-                            v-else
-                            v-html="link.label">
-                        </div>
-                    </li>
-                </ul>
-            </nav>        
+            <div class="flex justify-center mt-6">
+                <div class="flex">
+                <Link
+                    v-if="products.prev_page_url"
+                    class="flex items-center justify-center px-4 h-10 text-base font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+                    :href="products.prev_page_url"
+                >
+                Previous
+                </Link>
+                <Link
+                    v-if="products.next_page_url"
+                    class="flex items-center justify-center ml-6 px-4 h-10 text-base font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+                    :href="products.next_page_url"
+                >
+                    Next
+                </Link>
+                </div>
+            </div>
+     
         </section>        
     </section>
 
 </template>
 <script setup>
     import Tav from '../Tav.vue'
+    import Pagination from '../Pagination.vue'
     import { initFlowbite } from 'flowbite'
     const props = defineProps({
         products: Object

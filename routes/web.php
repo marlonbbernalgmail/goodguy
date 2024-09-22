@@ -50,6 +50,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/delivery-product-create', [DeliveryProductsController::class, 'create']);
     Route::post('/add-customer-order', [BatchController::class, 'add_customer_order']);
     Route::post('/delivery-update-qty', [BatchController::class, 'update_qty']);
+    Route::post('/ delivery-delete-order', [BatchController::class, 'delete_order']);
     Route::get('/batch-order-summary', [BatchController::class, 'batch_order_summary']);
     
     

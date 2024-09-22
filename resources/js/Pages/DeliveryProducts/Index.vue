@@ -59,7 +59,6 @@
 </template>
 <script setup>
     import Tav from '../Tav.vue'
-    import Pagination from '../Pagination.vue'
     import { initFlowbite } from 'flowbite'
     const props = defineProps({
         products: Object

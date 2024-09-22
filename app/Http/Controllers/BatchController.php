@@ -65,7 +65,6 @@ class BatchController extends Controller
     public function create_order(Request $r)
     {
         $products = DeliveryProduct::orderBy('id', 'DESC')->get();
-
         $orders = DB::table('delivery_orders')
         ->leftJoin('delivery_products', 'delivery_products.id', '=', 'delivery_orders.product_id')
         ->where('delivery_orders.batch_customer_id', $r->id)
@@ -91,7 +90,7 @@ class BatchController extends Controller
         [
             'batch_customer_id' => $r->batch_customer_id,
             'product_id' => $r->product_id,
-            'qty' => '1',
+            'qty' => $r->qty,
             'sub_total' => $product->delivery_price
         ]);
 
@@ -102,6 +101,10 @@ class BatchController extends Controller
             'qty' => $r->qty,
             'sub_total' => $r->sub_total
         ]);
+    }
+
+    public function delete_order(Request $r){
+        DeliveryOrder::where( 'id' , $r->order_id)->delete();
     }
 
     public function batch_order_summary(Request $r)

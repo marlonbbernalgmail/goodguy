@@ -4,27 +4,7 @@
         <h3 class="text-2xl font-bold dark:text-white mx-auto">{{batch_name}}</h3>
         <h3 class="text-2xl font-bold dark:text-white mx-auto">{{customer_name}}</h3>
         <div class="mx-auto mt-6 flex flex-col">
-            <details class="dropdown">
-                <summary class="btn m-1 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
-                    Add Order
-                    <svg class="w-2.5 h-2.5 ms-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
-                    </svg>
-                </summary>
-                <ul class="z-20 menu dropdown-content w-48 text-sm font-medium text-gray-900 bg-white border border-gray-200 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                    <li v-for="product in products" :key="product.id" class="w-full px-4 py-2 border-b border-gray-200 dark:border-gray-600">
-                        <Link
-                            class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
-                            href="/add-customer-order"
-                            as="button"
-                            method="post"
-                            :data="{ batch_customer_id: batch_customer_id, product_id : product.id }"
-                        >
-                            {{ product.name }}
-                        </Link>
-                    </li>
-                </ul>
-            </details>
+            <button @click="addOrder()" type="button" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Add Order</button>
         </div>
 
         <div class="flex flex-col items-center justify-center mt-6 p-5">
@@ -46,7 +26,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="order in orders" :key="order.id" @click="updateQty(order)">
+                        <tr v-for="order in orders" :key="order.id" @click="updateOrder(order)">
                             <td class="text-left text-gray-700">
                                 {{ order.product_name }} x {{ order.qty }}
                             </td>
@@ -88,23 +68,41 @@
             </div>
             <div class="modal-box">
                 <div class="p-4 md:p-5">
-                    <form class="space-y-4" @submit.prevent="submit">
-                        <div>
-                            <label for="qty" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Qty</label>
-                            <input type="number" step="0.5" name="qty"  class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:placeholder-gray-400 dark:text-white" v-model="qty" required />
-                            <input type="hidden" name="order_id" v-model="order_id">
-                            <input type="hidden" name="sub_total" v-model="sub_total">
-                            <input type="hidden" name="delivery_price" v-model="delivery_price">
-                        </div>
-                        <button type="submit" class="w-full text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">Update</button>
-                    </form>
+                    <button @click="updateQtyShowModal" class="w-full text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">Update Quantity</button>
+                    <button @click="removeOrder" class="w-full mt-4 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">Remove</button>
                 </div>
             </div>
         </div>
     </dialog>
+    <dialog id="add_order" class="modal relative p-4 w-full max-w-md max-h-full">
+        <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+            <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                <form method="dialog" class="modal-backdrop">
+                    <button class="btn">
+                        <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                    </svg>                        
+                    </button>
+                </form>
+            </div>
+            <div class="modal-box">
+                <div class="p-4 md:p-5">
+                    <Search :data="products" @searchResult="setQuantity($event)"/>
+                </div>
+            </div>
+        </div>
+    </dialog>
+    <dialog id="set_quantity" class="modal relative p-4 w-full max-w-md max-h-full">
+        <SetQuantity :data="add_data" :qty="1" @updateQuantity="quantityUpdated($event)"/>
+    </dialog>
+    <dialog id="update_qty" class="modal relative p-4 w-full max-w-md max-h-full">
+        <UpdateQty :data="update_data" @updateQtyRes="updateQtyRes($event)"/>
+    </dialog>
 </template>
 <script setup>
-    import Back from '../Back.vue'
+    import Search from '../Search.vue'
+    import SetQuantity from '../SetQuantity.vue'
+    import UpdateQty from '../UpdateQty.vue'
     import Tav from '../Tav.vue'
     import { useForm } from '@inertiajs/vue3'
 
@@ -116,7 +114,6 @@
         orders: Object
     });
 
-
 </script>
 
 <script>
@@ -125,30 +122,40 @@
         components: { Link },
         data() {
             return {
-                qty: null,
-                order_id: null,
-                sub_total: null,
-                delivery_price : null,
-                grand_total : 0
+                grand_total : 0,
+                add_data : null,
+                update_data : {
+                    qty : 1
+                }
             }
         },
         methods: {
-            updateQty: function (order) {
-                this.qty = order.qty;
-                this.order_id = order.id;
-                this.delivery_price = order.delivery_price;
+            updateOrder: function (order) {
+                this.update_data = order;
                 my_modal_2.showModal();
             },
-            submit: function () {
+            updateQtyShowModal: function(){
+                my_modal_2.close();
+                update_qty.showModal();
+            },
+            updateQtyRes: function(data){
                 const form = useForm({
-                    qty: this.qty,
-                    order_id: this.order_id,
-                    sub_total: this.qty * this.delivery_price 
+                    qty: data.qty,
+                    order_id: data.id,
+                    sub_total: data.qty * data.delivery_price 
                 });
                 form.post('/delivery-update-qty', {
                     preserveScroll: true
                 });
-                my_modal_2.close();              
+            },
+            removeOrder: function () {
+                const form = useForm({
+                    order_id: this.update_data.id,
+                });
+                form.post('/delivery-delete-order', {
+                    preserveScroll: true
+                });
+                my_modal_2.close();       
             },
             print() {
                 var prtContent = document.getElementById("print");
@@ -158,22 +165,33 @@
                 WinPrint.focus();
                 WinPrint.print();
                 WinPrint.close();
+            },
+            addOrder: function(){
+                add_order.showModal();
+            },
+            setQuantity(r){
+                this.add_data = r;
+                add_order.close();
+                set_quantity.showModal();
+            },
+            quantityUpdated(r){
+                const form2 = useForm({
+                    batch_customer_id: this.batch_customer_id,
+                    product_id: null,
+                    qty: null
+                });
+                form2.product_id = r.id;
+                form2.qty = r.qty;
+                form2.post('/add-customer-order',{
+                    preserveScroll: true
+                });
+                add_order.showModal();
             }
         },
         mounted() {
             this.orders.forEach( order => {
                 this.grand_total += order.sub_total;
             })
-        },
-        watch: {
-            orders: {
-                handler: function (val, oldVal) {
-                    this.orders.forEach( order => {
-                        this.grand_total += order.sub_total;
-                    })
-                },
-                deep: true,
-            },
-        },
+        }
     }  
 </script>

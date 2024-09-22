@@ -11,7 +11,8 @@ class DeliveryProductsController extends Controller
 
     public function index(){
 
-        $products = DeliveryProduct::orderBy('id', 'DESC')->paginate(5);
+        $products = DeliveryProduct::orderBy('id', 'DESC')->simplePaginate(5);
+        // pre($products->toArray());
         return Inertia::render('DeliveryProducts/Index',[
             'products' => $products
         ]);

@@ -145,7 +145,8 @@
                     sub_total: data.qty * data.delivery_price 
                 });
                 form.post('/delivery-update-qty', {
-                    preserveScroll: true
+                    preserveScroll: true,
+                    onSuccess: () => this.updateGrandTotal()
                 });
             },
             removeOrder: function () {
@@ -153,7 +154,8 @@
                     order_id: this.update_data.id,
                 });
                 form.post('/delivery-delete-order', {
-                    preserveScroll: true
+                    preserveScroll: true,
+                    onSuccess: () => this.updateGrandTotal()
                 });
                 my_modal_2.close();       
             },
@@ -183,15 +185,20 @@
                 form2.product_id = r.id;
                 form2.qty = r.qty;
                 form2.post('/add-customer-order',{
-                    preserveScroll: true
+                    preserveScroll: true,
+                    onSuccess: () => this.updateGrandTotal()
                 });
                 add_order.showModal();
+            },
+            updateGrandTotal() {
+                this.grand_total = 0;
+                this.orders.forEach( order => {
+                this.grand_total += order.sub_total;
+            })
             }
         },
         mounted() {
-            this.orders.forEach( order => {
-                this.grand_total += order.sub_total;
-            })
+            this.updateGrandTotal();
         }
     }  
 </script>

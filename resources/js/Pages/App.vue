@@ -5,15 +5,15 @@
   <div>
       <div class="flex flex-col justify-center gap-4">
         <Link
-            href="/"
-            class="bg-blue-500 hover:bg-blue-700 text-white font-bold text-center py-2 px-4 rounded"
-        >Home
-        </Link>
-        <Link
             as="button"
             href="/delivery"
-            class="bg-blue-500 hover:bg-blue-700 text-white font-bold text-center py-2 px-4 rounded"
+            class="cuwi_btn1"
         >Delivery
+        </Link>
+        <Link
+            href="/laundry"
+            class="cuwi_btn1"
+        >Laundry
         </Link>
       </div>
   </div>

@@ -15,6 +15,12 @@ module.exports = {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },
         },
+        fontSize: {
+            sm: ['20px', '26px'],
+            base: ['26px', '30px'],
+            lg: ['30px', '36px'],
+            xl: ['24px', '32px'],
+        }
     },
 
     plugins: [require('@tailwindcss/forms'),require('daisyui'),require('flowbite/plugin')],

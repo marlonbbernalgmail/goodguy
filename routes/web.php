@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\BatchController;
 use App\Http\Controllers\DeliveryProductsController;
+use App\Http\Controllers\LaundryController;
 
 /*
 |--------------------------------------------------------------------------
@@ -52,10 +53,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/delivery-update-qty', [BatchController::class, 'update_qty']);
     Route::post('/ delivery-delete-order', [BatchController::class, 'delete_order']);
     Route::get('/batch-order-summary', [BatchController::class, 'batch_order_summary']);
-    
-    
-    
-    
+    Route::prefix('laundry')->group(function () {
+        Route::controller(LaundryController::class)->group(function() {
+            Route::get('/', 'index');
+        });
+    });
+
 });
 
 require __DIR__.'/auth.php';

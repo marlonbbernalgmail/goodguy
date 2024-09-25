@@ -142,7 +142,8 @@
                 const form = useForm({
                     qty: data.qty,
                     order_id: data.id,
-                    sub_total: data.qty * data.delivery_price 
+                    sub_total: data.qty * data.delivery_price,
+                    delivery_price : data.delivery_price
                 });
                 form.post('/delivery-update-qty', {
                     preserveScroll: true,
@@ -193,6 +194,7 @@
             updateGrandTotal() {
                 this.grand_total = 0;
                 this.orders.forEach( order => {
+                    console.log(order.sub_total);
                 this.grand_total += order.sub_total;
             })
             }

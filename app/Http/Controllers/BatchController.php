@@ -91,7 +91,7 @@ class BatchController extends Controller
             'batch_customer_id' => $r->batch_customer_id,
             'product_id' => $r->product_id,
             'qty' => $r->qty,
-            'sub_total' => $product->delivery_price
+            'sub_total' => $product->delivery_price * $r->qty
         ]);
 
     }
@@ -99,7 +99,7 @@ class BatchController extends Controller
     public function update_qty(Request $r){
         DeliveryOrder::where( 'id' , $r->order_id)->update([
             'qty' => $r->qty,
-            'sub_total' => $r->sub_total
+            'sub_total' => $r->delivery_price * $r->qty
         ]);
     }
 

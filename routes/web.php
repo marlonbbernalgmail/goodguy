@@ -56,6 +56,11 @@ Route::middleware('auth')->group(function () {
     Route::prefix('laundry')->group(function () {
         Route::controller(LaundryController::class)->group(function() {
             Route::get('/', 'index');
+            Route::get('/drop_off', 'drop_off');
+            Route::get('/drop_new', 'drop_new');
+            Route::get('/list', 'list')->name('laundry-list');
+            Route::post('/create_customer', 'create_customer');
+            Route::get('/pick_up', 'pick_up');
         });
     });
 

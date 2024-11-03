@@ -228,20 +228,25 @@ const props = defineProps({
     list: Object
 });
 
+
 function updateList(list) {
-    form.id = list.id
-    form.dry = list.dry
-    form.wash = list.wash
-    form.fold = list.fold
-    form.detergent = list.detergent
-    form.fabcon = list.fabcon
-    form.bleach = list.bleach
-    form.plastic = list.plastic
-    form.extra_dry = list.extra_dry
-    hasUpdate = false;
-    form.post('/laundry/update', {
-        preserveScroll: true,
-    });
+    if(list.is_paid == 'true'){
+        alert('cannot edit, already been paid');
+    } else {
+        form.id = list.id
+        form.dry = list.dry
+        form.wash = list.wash
+        form.fold = list.fold
+        form.detergent = list.detergent
+        form.fabcon = list.fabcon
+        form.bleach = list.bleach
+        form.plastic = list.plastic
+        form.extra_dry = list.extra_dry
+        hasUpdate = false;
+        form.post('/laundry/update', {
+            preserveScroll: true,
+        });
+    }
 }
 
 </script>

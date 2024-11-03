@@ -74,6 +74,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/task/ongoing', 'task_ongoing');
             Route::get('/task/ready_for_pick_up', 'task_ready_for_pick_up');
             Route::get('/supplies', 'supplies');
+            Route::post('/supplies/add', 'supplies_add');
+            Route::get('/reports', 'reports');
         });
     });
 

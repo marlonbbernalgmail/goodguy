@@ -5,6 +5,8 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\LaundryCustomer;
 use App\Models\LaundryList;
+use App\Models\LaundrySupplies;
+use App\Models\LaundryPayment;
 use Illuminate\Support\Facades\DB;
 use LPrice;
 use Carbon\Carbon;
@@ -166,7 +168,16 @@ class LaundryController extends Controller
         $list = LaundryList::find($r->id);
         $list->amount_received = $r->amount_received;
         $list->notes = $r->notes;
-        $list->is_paid = $r->is_paid == '1' ? 'true' : 'false';
+
+        if($r->is_paid == '1') {
+            LaundryPayment::create([
+                'list_id' => $r->id,
+                'amount' => $r->amount_received,
+                'batch_date' => Carbon::now()->format('Ymd')                
+            ]);
+            $list->is_paid = 'true';
+        }
+
 
         if($r->is_picked_up == '1') {
             $list->status = 'picked up';
@@ -221,7 +232,29 @@ class LaundryController extends Controller
     
     public function supplies(Request $request)
     {
+        $supplies = LaundrySupplies::orderBy('id', 'DESC')->simplePaginate(5);
+        // pre($supplies);
+        return Inertia::render('Laundry/Supplies', ['supplies' => $supplies]);
+    }
 
-        return Inertia::render('Laundry/Supplies');
+    public function supplies_add(Request $request)
+    {
+        $dt = Carbon::now();
+        LaundrySupplies::create([
+            'type' => $request->type,
+            'amount' => $request->amount,
+            'date' => $dt->toFormattedDateString(),
+            'time' => $dt->format('h:i:s A')
+        ]);
+    }
+
+    public function reports(Request $request){
+
+        $reports = DB::table('laundry_payments')
+            ->select('batch_date', DB::raw('sum(amount) as total'))
+            ->groupBy('batch_date')
+            ->orderBy('batch_date', 'DESC')
+            ->simplePaginate(5);
+        return Inertia::render('Laundry/Reports',['reports' => $reports]);
     }
 }

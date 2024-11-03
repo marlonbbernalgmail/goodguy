@@ -37,6 +37,11 @@
                 class="cuwi_btn1"
             >Supplies
             </Link>
+            <Link
+                href="/laundry/reports"
+                class="cuwi_btn1"
+            >Reports
+            </Link>
           </div>
       </div>
     </div>

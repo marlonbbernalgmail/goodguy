@@ -56,6 +56,26 @@ Route::middleware('auth')->group(function () {
     Route::prefix('laundry')->group(function () {
         Route::controller(LaundryController::class)->group(function() {
             Route::get('/', 'index');
+            Route::get('/drop_off', 'drop_off');
+            Route::get('/drop_new', 'drop_new');
+            Route::post('/new_list', 'new_list');
+            Route::get('/drop_ex', 'drop_ex');
+            Route::get('/list', 'list')->name('laundry-list');
+            Route::get('/list/status', 'list_status');
+            Route::post('/create_customer', 'create_customer');
+            Route::get('/pick_up', 'pick_up');
+            Route::get('/pick_up/by_name', 'pick_up_by_name');
+            Route::get('/pick_up/by_date', 'pick_up_by_date');
+            Route::post('/update', 'update');
+            Route::post('/update_status', 'update_status');
+            Route::post('/set_status', 'set_status');
+            Route::get('/task', 'task');
+            Route::get('/task/pending', 'task_pending');
+            Route::get('/task/ongoing', 'task_ongoing');
+            Route::get('/task/ready_for_pick_up', 'task_ready_for_pick_up');
+            Route::get('/supplies', 'supplies');
+            Route::post('/supplies/add', 'supplies_add');
+            Route::get('/reports', 'reports');
         });
     });
 

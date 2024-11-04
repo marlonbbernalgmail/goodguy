@@ -1,0 +1,82 @@
+<template>
+
+    <nav class="flex p-4" aria-label="Breadcrumb">
+        <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
+            <li class="inline-flex items-center">
+                <a href="#" >
+
+                </a>
+                <Link
+                    href="/laundry"
+                    class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white"
+                >
+                    <svg class="w-3 h-3 me-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"/>
+                    </svg>
+                    Home
+                </Link> 
+            </li>
+            <li>
+                <div class="flex items-center">
+                    <svg class="rtl:rotate-180 w-3 h-3 text-gray-400 mx-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
+                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/>
+                    </svg>
+                    <Link href="/laundry/drop_off" class="ms-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ms-2 dark:text-gray-400 dark:hover:text-white">Drop Off</Link>
+                </div>
+            </li>
+            <li class="flex items-center">
+                <div class="flex items-center">
+                    <svg class="rtl:rotate-180 w-3 h-3 text-gray-400 mx-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
+                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/>
+                    </svg>
+                    <a href="#" class="ms-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ms-2 dark:text-gray-400 dark:hover:text-white">Drop New</a>
+                </div>
+            </li>
+        </ol>
+    </nav>
+
+    <div class="flex items-center justify-center h-screen">
+      <div>
+          <div class="flex flex-col justify-center gap-4">
+            <form @submit.prevent="submit" class="mx-auto p-4 mt-8">   
+                <div class="mb-6">
+                    <label for="customer_name" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Name</label>
+                    <input type="text" id="customer_name" v-model="form.name" class="block w-full p-4 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-base focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                </div>
+                <div class="mb-6">
+                    <label for="customer_contact" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Contact No</label>
+                    <input type="text" id="customer_contact" v-model="form.contact" class="block w-full p-4 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-base focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                </div>
+                <div class="mb-6 flex justify-center">
+                    <button class="cuwi_btn1">Submit</button>
+                </div>
+            </form>
+          </div>
+      </div>
+    </div>
+</template>
+    
+<script setup>
+import { useForm } from '@inertiajs/vue3'
+
+const form = useForm({
+    name: null,
+    contact: null
+});
+
+function submit() {
+    form.post('/laundry/create_customer', {
+        preserveScroll: true
+    });
+}
+
+</script>
+  
+<script>
+    import { Link } from '@inertiajs/vue3'
+
+    export default {
+        components: { Link }
+    }
+
+</script>

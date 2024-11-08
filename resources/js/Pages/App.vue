@@ -15,6 +15,11 @@
             class="cuwi_btn1"
         >Laundry
         </Link>
+        <Link
+            href="/grocery"
+            class="cuwi_btn1"
+        >Grocery
+        </Link>
       </div>
   </div>
 </div>

@@ -6,6 +6,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\BatchController;
 use App\Http\Controllers\DeliveryProductsController;
 use App\Http\Controllers\LaundryController;
+use App\Http\Controllers\GroceryController;
 
 /*
 |--------------------------------------------------------------------------
@@ -78,7 +79,14 @@ Route::middleware('auth')->group(function () {
             Route::get('/reports', 'reports');
         });
     });
-
+    Route::prefix('grocery')->group(function () {
+        Route::controller(GroceryController::class)->group(function() {
+            Route::get('/', 'index');
+            Route::get('/transact', 'transact')->name('grocery-transact');
+            Route::post('/transact_add', 'transact_ad');
+            Route::get('/transact_new', 'transact_new');
+        });
+    });
 });
 
 require __DIR__.'/auth.php';

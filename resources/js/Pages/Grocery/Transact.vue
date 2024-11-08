@@ -1,0 +1,132 @@
+<template>
+
+    <nav class="flex p-4" aria-label="Breadcrumb">
+        <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
+            <li class="inline-flex items-center">
+                <a href="#" >
+
+                </a>
+                <Link
+                    href="/grocery"
+                    class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white"
+                >
+                    <svg class="w-3 h-3 me-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"/>
+                    </svg>
+                    Home
+                </Link> 
+            </li>
+        </ol>
+    </nav>
+
+    <div class="flex items-top justify-center h-screen">
+        <div>
+            <input type="text" v-model="bcode" v-on:keyup.enter="submitBcode" ref='focusMe' class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+            <div id="print" class="bg-white border rounded-lg shadow-lg px-6 py-8 max-w-md mx-auto mt-8">
+                <h1 class="font-bold text-2xl my-4 text-center text-blue-600">Econosave Minimart</h1>
+                <hr class="mb-2">
+                <div class="flex justify-between mb-6">
+                    <h1></h1>
+                    <div class="text-gray-700">
+                        <div>Date: {{ new Date().toLocaleString()}}</div>
+                        <div>Invoice #: {{ id }}</div>
+                    </div>
+                </div>
+
+                <table class="w-full mb-8">
+                    <thead>
+                        <tr>
+                            <th class="text-left font-bold text-gray-700">Description</th>
+                            <th class="text-right font-bold text-gray-700">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="order in orders" :key="order.id" class="border-b dark:border-gray-700">
+                            <td class="text-left text-gray-700">{{ order.qty }} X {{ order.item_name }} @₱{{ order.unit_price }}</td>
+                            <td class="text-right text-gray-700">₱{{ order.sub_total }}</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td class="text-left font-bold text-gray-700">Total</td>
+                            <td class="text-right font-bold text-gray-700">₱{{ grand_total }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <div class="text-gray-700 mb-2">This document is not valid for claim of input tax!</div>
+            </div>
+            <button type="button" 
+                @click="print"
+                class="w-20 m-4 text-white bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:bg-gradient-to-br focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 shadow-lg shadow-blue-500/50 dark:shadow-lg dark:shadow-blue-800/80 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
+                >
+                Print
+            </button>        
+        </div>
+    </div>
+</template> 
+
+<script setup>
+    import { computed } from 'vue'
+
+    const props = defineProps({
+        id: String,
+        items: Object,
+        orders: Object
+    });
+
+    const grand_total = computed(() => {
+        var count = 0;
+        props.orders.forEach((order) => {
+            count += order.sub_total;
+        });
+        return count;
+    });
+
+</script>
+    
+<script>
+    import { Link, useForm } from '@inertiajs/vue3'
+
+    export default {
+        components: { Link },
+        mounted () {
+            setTimeout(() => {
+            this.$refs.focusMe.focus();
+            }, 10);
+
+        },
+        data() {
+            return {
+                bcode: ""
+            };
+        },
+        methods: {
+            submitBcode: function () {
+
+                let result = this.items.filter((item) => item.barcode == this.bcode);
+
+                if(typeof result[0] !== 'undefined'){
+                    let data = result[0];
+                    data.transaction_id = this.id;
+                    const form = useForm(data);                
+                    form.post('/grocery/transact_add', {
+                        preserveScroll: true
+                    });
+                }else{
+                    console.log('no result');
+                    
+                } 
+            },
+            print() {
+                var prtContent = document.getElementById("print");
+                var WinPrint = window.open('', '', 'left=0,top=0,width=800,height=900,toolbar=0,scrollbars=0,status=0');
+                WinPrint.document.write(prtContent.innerHTML);
+                WinPrint.document.close();
+                WinPrint.focus();
+                WinPrint.print();
+                WinPrint.close();
+            },
+        },
+    }
+
+</script>

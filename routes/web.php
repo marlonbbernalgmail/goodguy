@@ -85,6 +85,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/transact', 'transact')->name('grocery-transact');
             Route::post('/transact_add', 'transact_ad');
             Route::get('/transact_new', 'transact_new');
+            Route::post('/transact_qty', 'transact_qty');
+            Route::post('/transact_remove', 'transact_remove');
         });
     });
 });

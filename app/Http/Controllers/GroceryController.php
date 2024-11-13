@@ -60,5 +60,17 @@ class GroceryController extends Controller
         }
     }
     
+    public function transact_qty(Request $r)
+    {
+        GroceryTransactionItem::where('id', $r->id)->update([
+            'qty' => $r->qty,
+            'sub_total' => $r->qty * $r->unit_price
+        ]);
+    }
+
+    public function transact_remove(Request $r)
+    {
+        GroceryTransactionItem::where('id', $r->id)->delete();
+    }
 
 }

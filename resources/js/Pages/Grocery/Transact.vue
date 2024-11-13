@@ -41,7 +41,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="order in orders" :key="order.id" class="border-b dark:border-gray-700">
+                        <tr v-for="order in orders" :key="order.id" class="border-b dark:border-gray-700" @click="updateOrder(order)">
                             <td class="text-left text-gray-700">{{ order.qty }} X {{ order.item_name }} @₱{{ order.unit_price }}</td>
                             <td class="text-right text-gray-700">₱{{ order.sub_total }}</td>
                         </tr>
@@ -63,6 +63,47 @@
             </button>        
         </div>
     </div>
+    <dialog id="my_modal_2" class="modal relative p-4 w-full max-w-md max-h-full">
+        <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+            <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                <form method="dialog" class="modal-backdrop">
+                    <button class="btn">
+                        <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                    </svg>                        
+                    </button>
+                </form>
+            </div>
+            <div class="modal-box">
+                <div class="p-4 md:p-5">
+                    <button @click="updateQtyShowModal" class="w-full text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">Update Quantity</button>
+                    <button @click="removeOrder" class="w-full mt-4 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">Remove</button>
+                </div>
+            </div>
+        </div>
+    </dialog>
+    <dialog id="update_qty" class="modal relative p-4 w-full max-w-md max-h-full">
+        <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+            <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                <form method="dialog" class="modal-backdrop">
+                    <button @click="closeModal" class="btn">
+                        <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                    </svg>                        
+                    </button>
+                </form>
+            </div>
+            <div class="modal-box">
+                <div class="p-4 md:p-5"> 
+                    <label class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Quantity</label>
+                    <div class="relative">
+                        <input type="number" v-model="update_data.qty" class="block w-full p-4 ps-10 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Quantity" required />
+                        <button type="submit" @click="submitUpdateQty" class="text-white absolute end-2.5 bottom-2.5 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">Update</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
 </template> 
 
 <script setup>
@@ -79,7 +120,7 @@
         props.orders.forEach((order) => {
             count += order.sub_total;
         });
-        return count;
+        return count.toFixed(2);
     });
 
 </script>
@@ -91,17 +132,25 @@
         components: { Link },
         mounted () {
             setTimeout(() => {
-            this.$refs.focusMe.focus();
+                this.$refs.focusMe.focus();
             }, 10);
 
         },
         data() {
             return {
-                bcode: ""
+                bcode: "",
+                update_data: {
+
+                }
             };
         },
         methods: {
             submitBcode: function () {
+
+                if(this.bcode == ""){
+                    this.submitFailed();
+                    return false;
+                }
 
                 let result = this.items.filter((item) => item.barcode == this.bcode);
 
@@ -110,22 +159,61 @@
                     data.transaction_id = this.id;
                     const form = useForm(data);                
                     form.post('/grocery/transact_add', {
-                        preserveScroll: true
+                        preserveScroll: true,
+                        onSuccess: () => this.submitSuccess()
                     });
                 }else{
-                    console.log('no result');
-                    
+                    this.submitFailed();
                 } 
             },
-            print() {
+            submitFailed: function(){
+                this.bcode = "";
+                var audio = new Audio('/beep-10.mp3');
+                audio.play();
+            },
+            submitSuccess: function() {
+                var snd = new Audio("/collect-5930.mp3");  
+                snd.play();
+                this.bcode = "";
+            },
+            print: function() {
                 var prtContent = document.getElementById("print");
-                var WinPrint = window.open('', '', 'left=0,top=0,width=800,height=900,toolbar=0,scrollbars=0,status=0');
+                var WinPrint = window.open('', '', 'left=0,top=0,width=400,height=900,toolbar=0,scrollbars=0,status=0');
                 WinPrint.document.write(prtContent.innerHTML);
                 WinPrint.document.close();
                 WinPrint.focus();
                 WinPrint.print();
                 WinPrint.close();
             },
+            updateOrder: function (order) {
+                this.update_data = order;
+                my_modal_2.showModal();
+            },
+            updateQtyShowModal: function(){
+                my_modal_2.close();
+                update_qty.showModal();
+            },
+            submitUpdateQty: function(){
+                this.update_data.sub_total = this.update_data.unit_price * this.update_data.qty;
+                const form = useForm(this.update_data);                
+                form.post('/grocery/transact_qty', {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        this.submitSuccess();
+                        update_qty.close();
+                    }
+                });
+            },
+            removeOrder: function(){
+                const form = useForm(this.update_data);                
+                form.post('/grocery/transact_remove', {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        this.submitSuccess();
+                        my_modal_2.close();
+                    }
+                });
+            }
         },
     }
 

@@ -39,10 +39,10 @@
       <div>
           <div class="flex flex-col justify-center gap-4">
             <div class="mb-6">
-                <input v-model="input" class="block w-full p-4 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-base focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                <input v-model="input" v-on:keyup.enter="searchCustomer" class="block w-full p-4 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-base focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
             </div>
-            <ul v-if="input.length > 2 &&filteredList().length" class="border border-gray-200 bg-gray-100 rounded-lg mt-2 text-lg font-bold">
-                <li v-for="datum in filteredList()" @click="newDrop(datum)" class="w-full px-4 py-2 border-gray-400">{{ datum.name }}</li>
+            <ul v-if="result" class="border border-gray-200 bg-gray-100 rounded-lg mt-2 text-lg font-bold">
+                <li v-for="res in result" @click="newDrop(res)" class="w-full px-4 py-2 border-gray-400">{{ res.name }}</li>
             </ul>
           </div>
       </div>
@@ -53,8 +53,6 @@
 import { ref } from "vue";
 import { useForm } from '@inertiajs/vue3'
 
-let input = ref("");
-
 const props = defineProps({
     customers: Object
 });
@@ -63,11 +61,7 @@ const form = useForm({
     id: null
 });
 
-function filteredList() {
-    return props.customers.filter((datum) =>
-        datum.name.toLowerCase().includes(input.value.toLowerCase())
-    );
-}
+
 
 function newDrop(data) {
 
@@ -85,7 +79,20 @@ function newDrop(data) {
     import { Link } from '@inertiajs/vue3'
 
     export default {
-        components: { Link }
+        components: { Link },
+        data() {
+            return {
+                input: "",
+                result: Object
+            };
+        },
+        methods: {
+            searchCustomer: function(){
+                this.result = this.customers.filter((datum) =>
+                    datum.name.toLowerCase().includes(this.input.toLowerCase())
+                );
+            }
+        }
     }
 
 </script>

@@ -65,15 +65,22 @@ class LaundryController extends Controller
 
     public function create_customer(Request $r)
     {
-        $customer = LaundryCustomer::create([
-            'name' => $r->name,
-            'contact' => $r->contact
-        ]);
+        $res = LaundryCustomer::where('name', 'LIKE', "%{$r->name}%")->first();
+        if($res){
+            $customer = $res;
+        }else{
+            $customer = LaundryCustomer::create([
+                'name' => $r->name,
+                'contact' => $r->contact
+            ]);
+        }
+
         $listId = LaundryList::create([
             'customer_id' => $customer->id,
             'batch_date' => Carbon::now()->format('Ymd')
         ]);
         return to_route('laundry-list',['list_id' => $listId]);
+
     }
 
     public function new_list(Request $r){
@@ -261,5 +268,5 @@ class LaundryController extends Controller
     public function delete_record(Request $r){
         LaundryList::where('id',$r->id)->delete();
     }
-    
+
 }

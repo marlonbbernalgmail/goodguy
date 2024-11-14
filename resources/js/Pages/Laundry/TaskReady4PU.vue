@@ -34,7 +34,7 @@
         </ol>
     </nav>
 
-    <div class="flex items-center justify-center h-screen">
+    <div class="flex items-center justify-center h-screen mt-6">
       <div>
           <div class="flex flex-col justify-center gap-4">
             <div class="mb-3">

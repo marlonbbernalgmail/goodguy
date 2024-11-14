@@ -78,6 +78,9 @@
                             <li>
                                 <button @click="clickedStatus('ongoing')" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Ongoing</button>
                             </li>
+                            <li>
+                                <button @click="deleteRecord" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Delete</button>
+                            </li>
                         </ul>
                     </div>
                 </div>
@@ -149,6 +152,16 @@ const fold = computed(() => {
                     onSuccess: () => router.reload({ only: ['lists'] })
                 });
                 set_status.close();                
+            },
+            deleteRecord: function(){
+                const form = useForm({
+                    id: this.set_status_data
+                });
+                form.post('/laundry/delete_record', {
+                    preserveScroll: true,
+                    onSuccess: () => router.reload({ only: ['lists'] })
+                });
+                set_status.close();               
             }
         },
         mounted() {

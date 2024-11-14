@@ -60,7 +60,13 @@
                 class="w-20 m-4 text-white bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:bg-gradient-to-br focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 shadow-lg shadow-blue-500/50 dark:shadow-lg dark:shadow-blue-800/80 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
                 >
                 Print
-            </button>        
+            </button>
+            <button type="button" 
+                @click="checkoutModal"
+                class="w-30 m-4 text-white bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:bg-gradient-to-br focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 shadow-lg shadow-blue-500/50 dark:shadow-lg dark:shadow-blue-800/80 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
+                >
+                checkout
+            </button>         
         </div>
     </div>
     <dialog id="my_modal_2" class="modal relative p-4 w-full max-w-md max-h-full">
@@ -104,6 +110,32 @@
             </div>
         </div>
     </dialog>
+    <dialog id="checkoutModal" class="modal relative p-4 w-full max-w-md max-h-full">
+        <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+            <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                <form method="dialog" class="modal-backdrop">
+                    <button @click="closeModal" class="btn">
+                        <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                    </svg>                        
+                    </button>
+                </form>
+            </div>
+            <div class="modal-box">
+                <div class="p-4 md:p-5"> 
+                    <h1 class="mb-4 text-4xl font-extrabold leading-none tracking-tight text-gray-900 md:text-5xl lg:text-6xl dark:text-white">Total <mark class="px-2 bg-green-200 rounded">₱{{ grand_total }}</mark></h1>
+                    <div>
+                        <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Amount received</label>
+                        <input type="text" v-model="received_amount" v-on:keyup.enter="receivedAmount" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label for="small-input" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Change</label>
+                        <input type="text" :value="change" disabled class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
 </template> 
 
 <script setup>
@@ -139,6 +171,8 @@
         data() {
             return {
                 bcode: "",
+                change: 0,
+                received_amount: "",
                 update_data: {
 
                 }
@@ -213,6 +247,17 @@
                         my_modal_2.close();
                     }
                 });
+            },
+            checkoutModal: function(){
+                checkoutModal.showModal();
+            },
+            receivedAmount: function(){
+                var count = 0;
+                this.orders.forEach((order) => {
+                    count += order.sub_total;
+                });
+                var amount = this.received_amount - count.toFixed(2);
+                this.change = amount.toFixed(2);
             }
         },
     }

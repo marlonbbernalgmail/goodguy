@@ -257,4 +257,9 @@ class LaundryController extends Controller
             ->simplePaginate(5);
         return Inertia::render('Laundry/Reports',['reports' => $reports]);
     }
+
+    public function delete_record(Request $r){
+        LaundryList::where('id',$r->id)->delete();
+    }
+    
 }

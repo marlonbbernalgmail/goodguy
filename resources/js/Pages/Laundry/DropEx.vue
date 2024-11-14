@@ -88,9 +88,15 @@ function newDrop(data) {
         },
         methods: {
             searchCustomer: function(){
-                this.result = this.customers.filter((datum) =>
-                    datum.name.toLowerCase().includes(this.input.toLowerCase())
-                );
+                if(this.input.length > 2){
+                    this.result = this.customers.filter((datum) =>
+                        {
+                            if(datum.name){
+                                return datum.name.toLowerCase().includes(this.input.toLowerCase());
+                            }
+                        }
+                    );
+                }
             }
         }
     }

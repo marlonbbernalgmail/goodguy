@@ -70,6 +70,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/update', 'update');
             Route::post('/update_status', 'update_status');
             Route::post('/set_status', 'set_status');
+            Route::post('/delete_record', 'delete_record');
             Route::get('/task', 'task');
             Route::get('/task/pending', 'task_pending');
             Route::get('/task/ongoing', 'task_ongoing');

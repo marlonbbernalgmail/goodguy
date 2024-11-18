@@ -22,6 +22,16 @@
     <div class="flex items-center justify-center h-screen">
         <div>
           <div class="flex flex-col justify-center gap-4">
+            <div class="flex items-center justify-between border-b pb-2">
+                <span class="text-2xl font-bold text-blue-600">[{{ today_sales }}]</span>
+                <span class="text-2xl font-bold text-blue-600">[{{ mark_up }}]</span>
+            </div>
+            <Link
+                as="button"
+                href="/grocery/inventory"
+                class="cuwi_btn1"
+            >Inventory
+            </Link>            
             <Link
                 as="button"
                 href="/grocery/transact_new"
@@ -32,7 +42,14 @@
       </div>
     </div>
 </template> 
-    
+
+<script setup>
+
+    const props = defineProps({
+        today_sales: String,
+        mark_up: String
+    });
+</script>
     
 <script>
     import { Link } from '@inertiajs/vue3'

@@ -6,6 +6,8 @@ use Inertia\Inertia;
 use App\Models\GroceryTransaction;
 use App\Models\GroceryTransactionItem;
 use App\Models\EconosaveItem;
+use App\Models\CashOnhand;
+use App\Models\EconosaveItemStock;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
@@ -15,7 +17,15 @@ class GroceryController extends Controller
 
     public function index(Request $request)
     {
-        return Inertia::render('Grocery/Index');
+        $today_sales = GroceryTransaction::where([
+            'status' => 'paid',
+            'batch_date' => Carbon::now()->format('Ymd')
+        ])->sum('total');
+        $mark_up = GroceryTransaction::where([
+            'status' => 'paid',
+            'batch_date' => Carbon::now()->format('Ymd')
+        ])->sum('mark_up');
+        return Inertia::render('Grocery/Index',['today_sales' => number_format($today_sales, 0), 'mark_up' => number_format($mark_up, 0)]);
     }
 
     public function transact(Request $request)
@@ -48,14 +58,17 @@ class GroceryController extends Controller
                 'transaction_id' => $r->transaction_id,
                 'item_name' => $r->item_name,
                 'unit_price' => $r->item_price,
+                'stock_id' => $r->stock_id,
+                'bundle' => $r->bundle,
                 'qty' => 1,
                 'sub_total' => $r->item_price,
+                'mark_up2' => $r->mark_up,
                 'mark_up' => $r->mark_up,
             ]);
         }else{
             $res->qty++;
             $res->sub_total = $res->qty * $res->unit_price;
-            $res->mark_up = $res->qty * $r->mark_up;
+            $res->mark_up2 = $res->qty * $r->mark_up;
             $res->update();
         }
     }
@@ -64,13 +77,35 @@ class GroceryController extends Controller
     {
         GroceryTransactionItem::where('id', $r->id)->update([
             'qty' => $r->qty,
-            'sub_total' => $r->qty * $r->unit_price
+            'sub_total' => $r->qty * $r->unit_price,
+            'mark_up2' => $r->mark_up * $r->qty
         ]);
     }
 
     public function transact_remove(Request $r)
     {
         GroceryTransactionItem::where('id', $r->id)->delete();
+    }
+
+    public function checkout(Request $r)
+    {
+        $items = GroceryTransactionItem::where('transaction_id', $r->transaction_id)->get();
+
+        foreach($items as $item){
+            $stock = EconosaveItemStock::where('id', $item->stock_id)->first();
+            if($stock){
+                $stock->count -= ($item->qty * $item->bundle);
+                $stock->update();
+            }
+        }
+
+        GroceryTransaction::where('id', $r->transaction_id)->update(['status' => 'paid', 'total' => $r->total, 'mark_up' => $r->mark_up]);
+        CashOnhand::create([
+            'amount' => $r->total,
+            'from' => 'sales',
+            'batch_date' => Carbon::now()->format('Ymd')
+        ]);
+        return redirect()->route('grocery-index');
     }
 
 }

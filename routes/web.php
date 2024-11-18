@@ -7,6 +7,7 @@ use App\Http\Controllers\BatchController;
 use App\Http\Controllers\DeliveryProductsController;
 use App\Http\Controllers\LaundryController;
 use App\Http\Controllers\GroceryController;
+use App\Http\Controllers\InventoryController;
 
 /*
 |--------------------------------------------------------------------------
@@ -82,12 +83,19 @@ Route::middleware('auth')->group(function () {
     });
     Route::prefix('grocery')->group(function () {
         Route::controller(GroceryController::class)->group(function() {
-            Route::get('/', 'index');
+            Route::get('/', 'index')->name('grocery-index');
             Route::get('/transact', 'transact')->name('grocery-transact');
             Route::post('/transact_add', 'transact_ad');
             Route::get('/transact_new', 'transact_new');
             Route::post('/transact_qty', 'transact_qty');
             Route::post('/transact_remove', 'transact_remove');
+            Route::post('/checkout', 'checkout');
+        });
+        Route::controller(InventoryController::class)->group(function() {
+            Route::get('/inventory', 'index');
+            Route::get('/inventory/add', 'add')->name('inventory-add');
+            Route::post('/inventory/get_or_create', 'get_or_create');
+            Route::post('/inventory/update', 'update');
         });
     });
 });

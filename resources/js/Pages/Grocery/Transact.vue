@@ -56,12 +56,6 @@
                 <div class="text-gray-700 mb-2">This document is not valid for claim of input tax!</div>
             </div>
             <button type="button" 
-                @click="print"
-                class="w-20 m-4 text-white bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:bg-gradient-to-br focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 shadow-lg shadow-blue-500/50 dark:shadow-lg dark:shadow-blue-800/80 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
-                >
-                Print
-            </button>
-            <button type="button" 
                 @click="checkoutModal"
                 class="w-30 m-4 text-white bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:bg-gradient-to-br focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 shadow-lg shadow-blue-500/50 dark:shadow-lg dark:shadow-blue-800/80 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
                 >
@@ -123,14 +117,19 @@
             </div>
             <div class="modal-box">
                 <div class="p-4 md:p-5"> 
-                    <h1 class="mb-4 text-4xl font-extrabold leading-none tracking-tight text-gray-900 md:text-5xl lg:text-6xl dark:text-white">Total <mark class="px-2 bg-green-200 rounded">₱{{ grand_total }}</mark></h1>
+                    <h1 class="mb-4 text-4xl font-extrabold leading-none tracking-tight text-gray-900 md:text-5xl lg:text-6xl dark:text-white">Total <mark class="px-2 bg-green-400 rounded">₱{{ grand_total }}</mark></h1>
+                    <h1 v-if="received_amount > 0" class="mb-4 text-4xl font-extrabold leading-none tracking-tight text-gray-900 md:text-5xl lg:text-6xl dark:text-white">AR: <mark class="px-2 bg-green-300 rounded">₱{{ received_amount }}</mark></h1>
+                    <h1 v-if="received_amount > 0" class="mb-4 text-4xl font-extrabold leading-none tracking-tight text-gray-900 md:text-5xl lg:text-6xl dark:text-white">CH: <mark class="px-2 bg-green-200 rounded">₱{{ change }}</mark></h1>
                     <div>
                         <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Amount received</label>
-                        <input type="text" v-model="received_amount" v-on:keyup.enter="receivedAmount" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                        <input ref="receivedAmount" type="number" v-model="received_amount" v-on:keyup.enter="receivedAmount" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                    </div>
+                    <div class="flex items-center">
+                        <input v-model="is_print" @change="togglePrint"  type="checkbox" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600">
+                        <label class="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">Print Receipt</label>
                     </div>
                     <div>
-                        <label for="small-input" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Change</label>
-                        <input type="text" :value="change" disabled class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                        <button @click="checkout"  class="w-full mt-4 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">Proceed</button>
                     </div>
                 </div>
             </div>
@@ -173,6 +172,7 @@
                 bcode: "",
                 change: 0,
                 received_amount: "",
+                is_print: true,
                 update_data: {
 
                 }
@@ -249,6 +249,9 @@
                 });
             },
             checkoutModal: function(){
+                setTimeout(() => {
+                    this.$refs.receivedAmount.focus();
+                }, 10);
                 checkoutModal.showModal();
             },
             receivedAmount: function(){
@@ -258,6 +261,32 @@
                 });
                 var amount = this.received_amount - count.toFixed(2);
                 this.change = amount.toFixed(2);
+            },
+            checkout: function(){
+
+                let total = 0;
+                let mark_up = 0;
+
+                this.orders.forEach((order) => {
+                    total += order.sub_total;
+                    mark_up += order.mark_up * order.qty;
+                });
+
+                if(this.is_print){
+                    this.print();
+                }
+
+                const form = useForm({
+                    transaction_id: this.id,
+                    total: total,
+                    mark_up: mark_up
+                });                
+                form.post('/grocery/checkout', {
+                    preserveScroll: true
+                });
+            },
+            togglePrint: function(event){
+                this.is_print = event.target.checked;
             }
         },
     }

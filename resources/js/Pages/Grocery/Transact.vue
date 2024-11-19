@@ -159,7 +159,7 @@
                     </div>
                     <div>
                         <ul v-if="searchResult" class="border border-gray-200 bg-gray-100 rounded-lg mt-2 text-lg font-bold">
-                            <li v-for="res in searchResult" @click="clickedResult(res.barcode)"  class="w-full px-4 py-2 border-gray-400">{{ res.item_name }}</li>
+                            <li v-for="res in searchResult" @click="clickedResult(res.barcode)"  class="w-full px-4 py-2 border-gray-400">[{{ res.item_price }}] {{ res.item_name }}</li>
                         </ul>
                     </div>
                 </div>
@@ -219,11 +219,23 @@
                     return false;
                 }
 
-                let result = this.items.filter((item) => item.barcode == this.bcode);
+                var bcode = this.bcode;
+                var qty = 1;
+
+                if (this.bcode.includes('@')) {
+                    var resultArr = this.bcode.split('@');
+                    bcode = resultArr[1];
+                    if(this.isValidNumber(resultArr[0])){
+                        qty = resultArr[0];
+                    }
+                }
+
+                let result = this.items.filter((item) => item.barcode == bcode);
 
                 if(typeof result[0] !== 'undefined'){
                     let data = result[0];
                     data.transaction_id = this.id;
+                    data.qty = qty;
                     const form = useForm(data);                
                     form.post('/grocery/transact_add', {
                         preserveScroll: true,
@@ -232,6 +244,9 @@
                 }else{
                     this.submitFailed();
                 } 
+            },
+            isValidNumber: function(value) {
+                return !isNaN(value) && isFinite(parseFloat(value));
             },
             submitFailed: function(){
                 this.bcode = "";

@@ -60,13 +60,13 @@ class GroceryController extends Controller
                 'unit_price' => $r->item_price,
                 'stock_id' => $r->stock_id,
                 'bundle' => $r->bundle,
-                'qty' => 1,
-                'sub_total' => $r->item_price,
+                'qty' => $r->qty,
+                'sub_total' => $r->item_price * $r->qty,
                 'mark_up2' => $r->mark_up,
                 'mark_up' => $r->mark_up,
             ]);
         }else{
-            $res->qty++;
+            $res->qty += $r->qty;
             $res->sub_total = $res->qty * $res->unit_price;
             $res->mark_up2 = $res->qty * $r->mark_up;
             $res->update();

@@ -30,8 +30,10 @@ class GroceryController extends Controller
 
     public function transact(Request $request)
     {
+        $transaction = GroceryTransaction::find($request->id);
         return Inertia::render('Grocery/Transact',[
-            'id' => $request->id, 
+            'id' => $request->id,
+            'status' => $transaction->status,
             'items' => EconosaveItem::all(), 
             'orders' => GroceryTransactionItem::where('transaction_id',$request->id)->get()
         ]);
@@ -108,4 +110,11 @@ class GroceryController extends Controller
         return redirect()->route('grocery-index');
     }
 
+    public function transactions(Request $r)
+    {
+
+        return Inertia::render('Grocery/Transactions',[
+            'transactions' => GroceryTransaction::where('batch_date', Carbon::now()->format('Ymd'))->orderBy('id', 'DESC')->simplePaginate(5)
+        ]);
+    }
 }

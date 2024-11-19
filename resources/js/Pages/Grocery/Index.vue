@@ -38,6 +38,12 @@
                 class="cuwi_btn1"
             >Transact
             </Link>
+            <Link
+                as="button"
+                href="/grocery/transactions"
+                class="cuwi_btn1"
+            >Transactions
+            </Link>
           </div>
       </div>
     </div>

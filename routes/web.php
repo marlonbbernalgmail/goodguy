@@ -90,6 +90,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/transact_qty', 'transact_qty');
             Route::post('/transact_remove', 'transact_remove');
             Route::post('/checkout', 'checkout');
+            Route::get('/transactions', 'transactions');
         });
         Route::controller(InventoryController::class)->group(function() {
             Route::get('/inventory', 'index');

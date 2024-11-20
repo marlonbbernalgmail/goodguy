@@ -70,4 +70,9 @@ class InventoryController extends Controller
 
     }
 
+    public function suysing(){
+        
+    }
+    
+
 }

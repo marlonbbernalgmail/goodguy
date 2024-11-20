@@ -27,7 +27,13 @@
                 href="/grocery/inventory/add"
                 class="cuwi_btn1"
             >Add
-            </Link>   
+            </Link>
+            <Link
+                as="button"
+                href="/grocery/inventory/suysing"
+                class="cuwi_btn1"
+            >suysing
+            </Link> 
           </div>
       </div>
     </div>

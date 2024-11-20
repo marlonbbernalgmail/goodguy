@@ -91,12 +91,14 @@ Route::middleware('auth')->group(function () {
             Route::post('/transact_remove', 'transact_remove');
             Route::post('/checkout', 'checkout');
             Route::get('/transactions', 'transactions');
+            Route::post('/tag_as', 'tag_as');
         });
         Route::controller(InventoryController::class)->group(function() {
             Route::get('/inventory', 'index');
             Route::get('/inventory/add', 'add')->name('inventory-add');
             Route::post('/inventory/get_or_create', 'get_or_create');
             Route::post('/inventory/update', 'update');
+            Route::get('/inventory/suysing', 'suysing');
         });
     });
 });

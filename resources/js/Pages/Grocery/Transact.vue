@@ -259,7 +259,7 @@
                 var bcode = this.bcode;
                 var qty = 1;
 
-                if (this.bcode.includes('x')) {
+                if (this.bcode.includes('@')) {
                     var resultArr = this.bcode.split('@');
                     bcode = resultArr[1];
                     if(this.isValidNumber(resultArr[0])){

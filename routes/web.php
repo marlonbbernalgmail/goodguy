@@ -8,7 +8,7 @@ use App\Http\Controllers\DeliveryProductsController;
 use App\Http\Controllers\LaundryController;
 use App\Http\Controllers\GroceryController;
 use App\Http\Controllers\InventoryController;
-
+use App\Http\Controllers\UploadsController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -101,6 +101,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/inventory/suysing', 'suysing');
         });
     });
+    Route::get('/uploads', [UploadsController::class, 'index'])->name('uploads.form');
+    Route::post('/uploads', [UploadsController::class, 'upload_file'])->name('uploads.file');
 });
 
 require __DIR__.'/auth.php';

@@ -211,6 +211,6 @@ return [
     'aliases' => Facade::defaultAliases()->merge([
         // 'ExampleClass' => App\Example\ExampleClass::class,
         'LPrice' => App\LaundryPrice::class,
-    ])->toArray(),
+    ])->toArray()
 
 ];

@@ -30,12 +30,17 @@ class UploadsController extends Controller
                 if(trim($data[0]) != ''){
                     $item = EconosaveItem::where('barcode', $data[6])->first();
                     if($item){
-                        $percent = $item->mark_up_percent / 100;
                         $item->sup_price = $data[1];
                         $item->bundle = $data[4];
                         $price = $item->sup_price * $item->bundle;
-                        $item->item_price = $price * (1 + $percent);
+
+                        if($item->is_price_locked == 'false'){
+                            $percent = $item->mark_up_percent / 100;
+                            $item->item_price = $price * (1 + $percent);
+                        }
+
                         $item->mark_up = $item->item_price - $price;
+
                         $item->update();
                         $stock = EconosaveItemStock::where('id', $item->stock_id)->first();
                         if($stock){
@@ -43,7 +48,6 @@ class UploadsController extends Controller
                             $stock->update();
                         }
                     }else{
-
                         $stock = EconosaveItemStock::create([
                             'count' => $data[3],
                             'stock_name' => $data[0]
@@ -87,10 +91,13 @@ class UploadsController extends Controller
     }
 
     public function price_update(Request $request){
-
+        
         if($request->barcode){
             $data = EconosaveItem::where('barcode', $request->barcode)->first();
             $data->item_price = $request->price;
+            if($request->is_price_locked){
+                $data->is_price_locked = 'true';
+            }
             $data->save();
         }
         return redirect()->back();

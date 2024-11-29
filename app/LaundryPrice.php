@@ -10,4 +10,12 @@ class LaundryPrice {
    const BLEACH = '6';
    const PLASTIC = '2';
    const EXTRA_DRY = '10';
+   const C8 = '165';
+   const CK = '252';
+   const CM = '187';
+   const CXL = '698';
+   const B8 = '90';
+   const BL = '124';
+   const SH8 = '42';
+   const SHL = '52';
 }

@@ -110,6 +110,7 @@ Route::middleware('auth')->group(function () {
         Route::controller(CocacolaController::class)->group(function() {
             Route::get('/', 'index')->name('cocacola-index');
             Route::get('/calculator', 'calculator');
+            Route::post('/calculator', 'calculator')->name('cocacola.calc');
         });
     });
 });

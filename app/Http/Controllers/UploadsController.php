@@ -75,5 +75,25 @@ class UploadsController extends Controller
         return redirect()->back();
     }   
 
+    public function price_editor(Request $request){
+
+        $data = [];
+
+        if($request->barcode){
+            $data = EconosaveItem::where('barcode', $request->barcode)->first();
+        }
+
+        return view('price-editor',['data' => $data]);
+    }
+
+    public function price_update(Request $request){
+
+        if($request->barcode){
+            $data = EconosaveItem::where('barcode', $request->barcode)->first();
+            $data->item_price = $request->price;
+            $data->save();
+        }
+        return redirect()->back();
+    }
 
 }

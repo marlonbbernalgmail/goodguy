@@ -33,6 +33,10 @@
                 <input type="hidden" name="barcode" value="{{$data['barcode']}}" >
                 </div>
             </div>
+            <div class="custom-control custom-checkbox my-1 mr-sm-2">
+                <input type="checkbox" class="custom-control-input" name="is_price_locked" value="true" >
+                <label class="custom-control-label" >Price Locked</label>
+            </div>
             <button type="submit" class="btn btn-primary">Update</button>
         </form>
         @endif

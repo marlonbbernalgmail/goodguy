@@ -9,6 +9,7 @@ use App\Http\Controllers\LaundryController;
 use App\Http\Controllers\GroceryController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\UploadsController;
+use App\Http\Controllers\CocacolaController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -103,6 +104,14 @@ Route::middleware('auth')->group(function () {
     });
     Route::get('/uploads', [UploadsController::class, 'index'])->name('uploads.form');
     Route::post('/uploads', [UploadsController::class, 'upload_file'])->name('uploads.file');
+    Route::get('/price-editor', [UploadsController::class, 'price_editor']);
+    Route::post('/price-editor', [UploadsController::class, 'price_update'])->name('price.edit');
+    Route::prefix('coca-cola')->group(function () {
+        Route::controller(CocacolaController::class)->group(function() {
+            Route::get('/', 'index')->name('cocacola-index');
+            Route::get('/calculator', 'calculator');
+        });
+    });
 });
 
 require __DIR__.'/auth.php';

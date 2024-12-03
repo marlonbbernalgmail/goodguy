@@ -18,6 +18,7 @@ class CocacolaController extends Controller
 
     public function calculator(Request $request){
 
+        
         $items = [
             'c8' => [LPrice::C8, LPrice::B8, 0],
             's8' => [LPrice::C8, LPrice::B8, 0],
@@ -35,22 +36,53 @@ class CocacolaController extends Controller
             'bl' => [LPrice::BL, 0, 0],
             'sh8' => [LPrice::SH8, 0, 0],
             'shl' => [LPrice::SHL, 0, 0]
-        ];       
+        ]; 
+        
+        $basyo = ['shl','sh8','b8','bl'];
+        
+        $total_basyo = 0;
+        $total_delivery = 0;
 
         if ($request->isMethod('post')) {
-
             $data = $request->all();
-
             foreach($data as $k => $v){
                 if (array_key_exists($k, $items)) {
                     $items[$k][2] = $v;
+
+                    if (in_array($k, $basyo)) {
+                        $total_basyo += ($items[$k][0] * $v);
+                    } else {
+                        $content_and_bottle = $items[$k][0] + $items[$k][1];
+                        $total_delivery += ($v * $content_and_bottle);
+                    }                    
                 }
+            }
+            if($request->save && $request->save == 'on'){
+                $this->save_to_db($items);
+                return redirect()->back();
             }
             
         }
 
-        return view('cocacola.calculator',['data' => $items]);
+        return view('cocacola.calculator',['data' => $items, 'total_delivery' => $total_delivery, 'total_basyo' => $total_basyo]);
         
+    }
+
+    private function save_to_db($items){
+        foreach($items as $k => $item){
+            $product = EconosaveItem::where('barcode',$k)->first();
+            if($product){
+                $product->sup_price = $item[0];
+                $product->mark_up = $product->item_price - $product->sup_price;
+                $stock = EconosaveItemStock::where('id', $product->stock_id)->first();
+                $product->update();
+                if($stock){
+                    // pre($stock->toArray());
+                    $stock->count += $item[2];
+                    $stock->update();
+                }
+            }
+        }
     }
 
 }

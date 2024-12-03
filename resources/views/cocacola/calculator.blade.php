@@ -96,6 +96,10 @@
             </div>
             <div class="row mt-2">
                 <div class="col-md-3">
+                    <div class="form-check">
+                        <input name="save" type="checkbox" class="form-check-input" >
+                        <label  class="form-check-label" >Save and close</label>
+                    </div>
                     <div class="form-group mt-2 row">
                         <div class="col-sm-8">
                         <button type="submit" class="btn btn-primary">Calculate</button>
@@ -156,12 +160,17 @@
                 <p>rm -> {{$data['rm'][2]}} X {{$data['rm'][0] + $data['rm'][1]}} = {{$data['rm'][2] * ($data['rm'][0] + $data['rm'][1])}}</p>
             </div>
         </div>
-        <div class="row">
+        <div class="row mt-4">
             <div class="col-md-3">
                 <p>basyo 8oz -> {{$data['b8'][2]}} X {{$data['b8'][0] + $data['b8'][1]}} = {{$data['b8'][2] * ($data['b8'][0] + $data['b8'][1])}}</p>
                 <p>basyo litro -> {{$data['bl'][2]}} X {{$data['bl'][0] + $data['bl'][1]}} = {{$data['bl'][2] * ($data['bl'][0] + $data['bl'][1])}}</p>
                 <p>shell 8oz -> {{$data['sh8'][2]}} X {{$data['sh8'][0] + $data['sh8'][1]}} = {{$data['sh8'][2] * ($data['sh8'][0] + $data['sh8'][1])}}</p>
                 <p>shell litro -> {{$data['shl'][2]}} X {{$data['shl'][0] + $data['shl'][1]}} = {{$data['shl'][2] * ($data['shl'][0] + $data['shl'][1])}}</p>
+            </div>
+            <div class="col-md-3">
+                <p>Total Delivery: {{$total_delivery}}</p>
+                <p>Total Basyo: {{$total_basyo}}</p>
+                <p>Delivery - Basyo: {{$total_delivery - $total_basyo}}</p>
             </div>
         </div>
     </div>

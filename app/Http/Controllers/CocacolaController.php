@@ -13,7 +13,9 @@ class CocacolaController extends Controller
 {
 
     public function index(){
-        return view('cocacola.index');
+
+        return view('cocacola.index',['products' => EconosaveItemStock::where('company','coca-cola')->get()]);
+
     }
 
     public function calculator(Request $request){

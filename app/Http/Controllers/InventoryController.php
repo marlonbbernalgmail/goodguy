@@ -22,16 +22,16 @@ class InventoryController extends Controller
 
     public function add(Request $request)
     {
-        if($request->id){
+        // if($request->id){
 
-            return Inertia::render('Grocery/InventoryAdd2',['item' => EconosaveItem::find($request->id)]);
+        //     return Inertia::render('Grocery/InventoryAdd2',['item' => EconosaveItem::find($request->id)]);
             
-        }else{
+        // }else{
 
-            return Inertia::render('Grocery/InventoryAdd');
+        //     return Inertia::render('Grocery/InventoryAdd');
 
-        }
-        
+        // }
+        echo 'disabled temporarily';
     }
 
     public function get_or_create(Request $r){

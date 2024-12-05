@@ -22,7 +22,7 @@ class CocacolaController extends Controller
                 DB::raw('SUM(qty) as total')
             )
             ->whereIn('barcode', ['c8', 's8', 'r8', 'ck', 'sk', 'rk', 'cm', 'sm', 'rm', 'cxl', 'sxl', 'rxl'])
-            ->where('created_at', '>=', DB::raw('DATE_SUB(NOW(), INTERVAL 7 DAY)'))
+            ->where('created_at', '>=', DB::raw('DATE_SUB(CURDATE(), INTERVAL 7 DAY)'))
             ->groupBy(DB::raw('DATE(created_at)'), 'barcode', 'created_at', 'qty')
             ->orderBy('date', 'desc')
             ->get();

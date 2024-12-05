@@ -15,6 +15,9 @@
                     <tr>
                         <th>Name</th>
                         <th>Stocks</th>
+                        @foreach($dates as $date)
+                        <th>{{$date}}</th>
+                        @endforeach
                     </tr>
                 </thead>
                 <tbody>
@@ -22,6 +25,14 @@
                     <tr>
                         <td>{{$product->stock_name}}</td>
                         <td>{{$product->count}}</td>
+                        @foreach($dates as $date)
+                            @isset($sales[$product->barcode][$date])
+                                <td>{{$sales[$product->barcode][$date]}}</td>
+                            @else
+                                <td>0</td>
+                            @endisset
+                        
+                        @endforeach
                     </tr>
                     @endforeach
                 </tbody>

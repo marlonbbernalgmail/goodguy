@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Models\EconosaveItem;
 use App\Models\EconosaveItemStock;
+use App\Models\GroceryTransactionItem;
 use App\Models\CashOnhand;
 use LPrice;
 
@@ -14,7 +15,40 @@ class CocacolaController extends Controller
 
     public function index(){
 
-        return view('cocacola.index',['products' => EconosaveItemStock::where('company','coca-cola')->get()]);
+        $results = GroceryTransactionItem::select(
+                DB::raw('DATE(created_at) as date'),
+                'created_at',
+                'barcode',
+                DB::raw('SUM(qty) as total')
+            )
+            ->whereIn('barcode', ['c8', 's8', 'r8', 'ck', 'sk', 'rk', 'cm', 'sm', 'rm', 'cxl', 'sxl', 'rxl'])
+            ->where('created_at', '>=', DB::raw('DATE_SUB(NOW(), INTERVAL 7 DAY)'))
+            ->groupBy(DB::raw('DATE(created_at)'), 'barcode', 'created_at', 'qty')
+            ->orderBy('date', 'desc')
+            ->get();
+
+        $dates = [];
+        $results2 = [];
+        foreach($results as $result){
+            $date = Carbon::parse($result->created_at)->setTimezone('UTC')->toDateString();
+            $dates[] = $date;
+            if(!isset($results2[$result->barcode][$date])){
+                $results2[$result->barcode][$date] = 0;
+            }
+
+            $results2[$result->barcode][$date] += $result->total;
+        }
+
+        $products = EconosaveItemStock::join('econosave_items', 'econosave_items.stock_id', '=', 'econosave_item_stocks.id')
+            ->where('company','coca-cola')
+            ->select('barcode', 'stock_name','count')
+            ->get();
+
+        return view('cocacola.index',[
+            'products' => $products,
+            'sales' => $results2,
+            'dates' => array_unique($dates)
+        ]);
 
     }
 

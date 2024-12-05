@@ -10,6 +10,7 @@ use App\Http\Controllers\GroceryController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\UploadsController;
 use App\Http\Controllers\CocacolaController;
+use App\Http\Controllers\DeliveryController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -111,6 +112,12 @@ Route::middleware('auth')->group(function () {
             Route::get('/', 'index')->name('cocacola-index');
             Route::get('/calculator', 'calculator');
             Route::post('/calculator', 'calculator')->name('cocacola.calc');
+        });
+    });
+    Route::prefix('delivery')->group(function () {
+        Route::controller(DeliveryController::class)->group(function() {
+            Route::get('/', 'index');
+            Route::post('/save', 'save')->name('delivery.save');
         });
     });
 });

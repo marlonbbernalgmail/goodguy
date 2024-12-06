@@ -1,12 +1,11 @@
 <?php
 namespace App\Http\Controllers;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 use App\Models\EconosaveItem;
 use App\Models\EconosaveItemStock;
-use App\Models\GroceryTransactionItem;
-use App\Models\CashOnhand;
+use App\Getters\ProductSalesLast7Days;
+use App\Getters\ProductStocksByCompany;
+use App\Helpers\ExtractUniqueDates;
 use LPrice;
 
 
@@ -15,39 +14,13 @@ class CocacolaController extends Controller
 
     public function index(){
 
-        $results = GroceryTransactionItem::select(
-                DB::raw('DATE(created_at) as date'),
-                'created_at',
-                'barcode',
-                DB::raw('SUM(qty) as total')
-            )
-            ->whereIn('barcode', ['c8', 's8', 'r8', 'ck', 'sk', 'rk', 'cm', 'sm', 'rm', 'cxl', 'sxl', 'rxl'])
-            ->where('created_at', '>=', DB::raw('DATE_SUB(CURDATE(), INTERVAL 7 DAY)'))
-            ->groupBy(DB::raw('DATE(created_at)'), 'barcode', 'created_at', 'qty')
-            ->orderBy('date', 'desc')
-            ->get();
+        $sales = ProductSalesLast7Days::get(['c8', 's8', 'r8', 'ck', 'sk', 'rk', 'cm', 'sm', 'rm', 'cxl', 'sxl', 'rxl']);
 
-        $dates = [];
-        $results2 = [];
-        foreach($results as $result){
-            $date = Carbon::parse($result->created_at)->setTimezone('UTC')->toDateString();
-            $dates[] = $date;
-            if(!isset($results2[$result->barcode][$date])){
-                $results2[$result->barcode][$date] = 0;
-            }
-
-            $results2[$result->barcode][$date] += $result->total;
-        }
-
-        $products = EconosaveItemStock::join('econosave_items', 'econosave_items.stock_id', '=', 'econosave_item_stocks.id')
-            ->where('company','coca-cola')
-            ->select('barcode', 'stock_name','count')
-            ->get();
-
-        return view('cocacola.index',[
-            'products' => $products,
-            'sales' => $results2,
-            'dates' => array_unique($dates)
+        return view('productStocks',[
+            'products' => ProductStocksByCompany::get('coca-cola'),
+            'sales' => $sales,
+            'dates' => ExtractUniqueDates::get($sales),
+            'company' => 'Coca Cola'
         ]);
 
     }
@@ -113,7 +86,6 @@ class CocacolaController extends Controller
                 $stock = EconosaveItemStock::where('id', $product->stock_id)->first();
                 $product->update();
                 if($stock){
-                    // pre($stock->toArray());
                     $stock->count += $item[2];
                     $stock->update();
                 }

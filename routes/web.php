@@ -114,12 +114,12 @@ Route::middleware('auth')->group(function () {
             Route::post('/calculator', 'calculator')->name('cocacola.calc');
         });
     });
-    // Route::prefix('delivery')->group(function () {
-    //     Route::controller(DeliveryController::class)->group(function() {
-    //         Route::get('/', 'index');
-    //         Route::post('/save', 'save')->name('delivery.save');
-    //     });
-    // });
+    Route::prefix('dashboard-delivery')->group(function () {
+        Route::controller(DeliveryController::class)->group(function() {
+            Route::get('/', 'index');
+            Route::post('/save', 'save')->name('delivery.save');
+        });
+    });
 });
 
 require __DIR__.'/auth.php';

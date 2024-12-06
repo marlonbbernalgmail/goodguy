@@ -14,15 +14,15 @@ class DeliveryController extends Controller
 
     public function index(){
 
-        $batches = DB::table('delivery_orders')
-            ->join('batch_customers', 'batch_customers.id', '=', 'delivery_orders.batch_customer_id')
-            ->join('econosave_batches', 'econosave_batches.id', '=', 'batch_customers.batch_id')
-            ->select('econosave_batches.name','batch_customer_id as id', DB::raw('SUM(delivery_orders.sub_total) AS total'))
-            ->where('delivery_orders.is_paid', 0)
-            ->groupBy('econosave_batches.id','econosave_batches.name', 'delivery_orders.batch_customer_id')
-            ->get();
+        // $batches = DB::table('delivery_orders')
+        //     ->join('batch_customers', 'batch_customers.id', '=', 'delivery_orders.batch_customer_id')
+        //     ->join('econosave_batches', 'econosave_batches.id', '=', 'batch_customers.batch_id')
+        //     ->select('econosave_batches.name','batch_customer_id as id', DB::raw('SUM(delivery_orders.sub_total) AS total'))
+        //     ->where('delivery_orders.is_paid', 0)
+        //     ->groupBy('econosave_batches.id','econosave_batches.name', 'delivery_orders.batch_customer_id')
+        //     ->get();
 
-        return view('delivery.index', ['batches' => $batches]);
+        // return view('delivery.index', ['batches' => $batches]);
 
     }
 

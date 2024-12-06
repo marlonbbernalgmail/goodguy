@@ -11,6 +11,7 @@ use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\UploadsController;
 use App\Http\Controllers\CocacolaController;
 use App\Http\Controllers\DeliveryController;
+use App\Http\Controllers\JtiController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -118,6 +119,11 @@ Route::middleware('auth')->group(function () {
         Route::controller(DeliveryController::class)->group(function() {
             Route::get('/', 'index');
             Route::post('/save', 'save')->name('delivery.save');
+        });
+    });
+    Route::prefix('jti')->group(function () {
+        Route::controller(JtiController::class)->group(function() {
+            Route::get('/', 'index');
         });
     });
 });

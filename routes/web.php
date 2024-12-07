@@ -12,6 +12,7 @@ use App\Http\Controllers\UploadsController;
 use App\Http\Controllers\CocacolaController;
 use App\Http\Controllers\DeliveryController;
 use App\Http\Controllers\JtiController;
+use App\Http\Controllers\SmbController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -123,6 +124,11 @@ Route::middleware('auth')->group(function () {
     });
     Route::prefix('jti')->group(function () {
         Route::controller(JtiController::class)->group(function() {
+            Route::get('/', 'index');
+        });
+    });
+    Route::prefix('smb')->group(function () {
+        Route::controller(SmbController::class)->group(function() {
             Route::get('/', 'index');
         });
     });

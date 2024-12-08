@@ -11,8 +11,8 @@ class ProductSalesLast7Days
 {
     public static function get($barcodes)
     {
-        $startDate = Carbon::now()->subDays(7)->toDateString(); // 7 days ago
-        $endDate = Carbon::now()->toDateString(); // Today's date
+        $startDate = Carbon::now('Asia/Manila')->subDays(7)->toDateString(); // 7 days ago
+        $endDate = Carbon::now('Asia/Manila')->toDateString(); // Today's date
         
         $results = GroceryTransactionItem::select(
             DB::raw('DATE(created_at) as date'),
@@ -30,7 +30,7 @@ class ProductSalesLast7Days
         // $dates = [];
         $results2 = [];
         foreach($results as $result){
-            $date = Carbon::parse($result->created_at)->setTimezone('UTC')->toDateString();
+            $date = Carbon::parse($result->created_at)->setTimezone('Asia/Manila')->toDateString();
             // $dates[] = $date;
             if(!isset($results2[$result->barcode][$date])){
                 $results2[$result->barcode][$date] = 0;

@@ -11,7 +11,9 @@ class ProductSalesLast7Days
 {
     public static function get($barcodes)
     {
-
+        $startDate = Carbon::now()->subDays(7)->toDateString(); // 7 days ago
+        $endDate = Carbon::now()->toDateString(); // Today's date
+        
         $results = GroceryTransactionItem::select(
             DB::raw('DATE(created_at) as date'),
             'created_at',
@@ -19,7 +21,8 @@ class ProductSalesLast7Days
             DB::raw('SUM(qty) as total')
         )
         ->whereIn('barcode', $barcodes)
-        ->where('created_at', '>=', DB::raw('DATE_SUB(CURDATE(), INTERVAL 7 DAY)'))
+        // ->where('created_at', '>=', DB::raw('DATE_SUB(CURDATE(), INTERVAL 7 DAY)'))
+        ->whereBetween('created_at', [$startDate, $endDate])
         ->groupBy(DB::raw('DATE(created_at)'), 'barcode', 'created_at', 'qty')
         ->orderBy('date', 'desc')
         ->get();

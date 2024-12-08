@@ -15,7 +15,7 @@ class SmbController extends Controller
     
     public function index(){
 
-        $sales = ProductSalesLast7Days::get(['rhl', 'rh5', 'gran', 'pp', 'sml', 'smla', 'mabe']);
+        $sales = ProductSalesLast7Days::get(['rhl', 'rh5', 'gran', 'pp', 'sml', 'smla', 'mabe','rh65', 'rh60','rhl118','rhl125','gran110','gran118']);
 
         return view('productStocks',[
             'products' => ProductStocksByCompany::get('smb'),

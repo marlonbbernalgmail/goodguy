@@ -40,6 +40,9 @@
                 </tbody>
             </table>
         </div>
+        <div>
+            <button>Add Stock</button>
+        </div>
 
     </div>
 </body>

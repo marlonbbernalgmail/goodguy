@@ -130,6 +130,8 @@ Route::middleware('auth')->group(function () {
     Route::prefix('smb')->group(function () {
         Route::controller(SmbController::class)->group(function() {
             Route::get('/', 'index');
+            Route::get('/delivery', 'delivery');
+            Route::post('/delivery', 'delivery')->name('smb.delivery');
         });
     });
 });

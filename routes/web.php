@@ -13,6 +13,7 @@ use App\Http\Controllers\CocacolaController;
 use App\Http\Controllers\DeliveryController;
 use App\Http\Controllers\JtiController;
 use App\Http\Controllers\SmbController;
+use App\Http\Controllers\SController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -132,6 +133,13 @@ Route::middleware('auth')->group(function () {
             Route::get('/', 'index');
             Route::get('/delivery', 'delivery');
             Route::post('/delivery', 'delivery')->name('smb.delivery');
+        });
+    });
+    Route::prefix('s')->group(function () {
+        Route::controller(SController::class)->group(function() {
+            Route::get('/', 'index');
+            Route::post('/', 'index')->name('s');
+            Route::post('/save', 'save')->name('s-save');
         });
     });
 });

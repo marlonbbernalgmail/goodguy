@@ -66,7 +66,7 @@ class GroceryController extends Controller
                 'qty' => $r->qty,
                 'sub_total' => $r->item_price * $r->qty,
                 'mark_up2' => $r->mark_up,
-                'mark_up' => $r->mark_up,
+                'mark_up' => $r->mark_up
             ]);
         }else{
             $res->qty += $r->qty;

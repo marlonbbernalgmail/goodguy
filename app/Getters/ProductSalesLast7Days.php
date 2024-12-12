@@ -11,18 +11,19 @@ class ProductSalesLast7Days
 {
     public static function get($barcodes)
     {
-        $startDate = Carbon::now('Asia/Manila')->subDays(7);
-        $endDate = Carbon::tomorrow('Asia/Manila');
+        $startDate = Carbon::now('Asia/Manila')->subDays(7)->format('Ymd');
+        $endDate = Carbon::now('Asia/Manila')->format('Ymd');
 
         $results = GroceryTransactionItem::whereIn('barcode', $barcodes)
-        ->whereBetween('created_at', [$startDate,$endDate])
+        ->whereBetween('date_created', [$startDate,$endDate])
         ->get();
 
         $results2 = [];
 
         foreach($results as $result){
 
-            $date = Carbon::parse($result->created_at->setTimezone('UTC'))->toDateString();
+            $date = Carbon::createFromFormat('Ymd', $result->date_created)->format('Y-m-d');
+
             $dates[] = $date;
             if(!isset($results2[$result->barcode][$date])){
                 $results2[$result->barcode][$date] = 0;

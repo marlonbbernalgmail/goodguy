@@ -4,7 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\EconosaveItem;
 use App\Models\EconosaveItemStock;
-
+use Carbon\Carbon;
 
 class SController extends Controller
 {
@@ -12,6 +12,8 @@ class SController extends Controller
     
     public function index(Request $request){
 
+        $datetime = Carbon::now('Asia/Manila')->toDateString();
+        pre($datetime);
         $results = false;
 
         if ($request->isMethod('post') && $request->barcode != '') {

@@ -6,7 +6,6 @@ use App\Models\EconosaveItemStock;
 use App\Getters\ProductSalesLast7Days;
 use App\Getters\ProductStocksByCompany;
 use App\Helpers\ExtractUniqueDates;
-use LPrice;
 
 
 class SmbController extends Controller

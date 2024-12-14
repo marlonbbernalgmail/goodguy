@@ -111,6 +111,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/uploads', [UploadsController::class, 'upload_file'])->name('uploads.file');
     Route::get('/price-editor', [UploadsController::class, 'price_editor']);
     Route::post('/price-editor', [UploadsController::class, 'price_update'])->name('price.edit');
+
     Route::prefix('coca-cola')->group(function () {
         Route::controller(CocacolaController::class)->group(function() {
             Route::get('/', 'index')->name('cocacola-index');
@@ -118,17 +119,20 @@ Route::middleware('auth')->group(function () {
             Route::post('/calculator', 'calculator')->name('cocacola.calc');
         });
     });
+
     Route::prefix('dashboard-delivery')->group(function () {
         Route::controller(DeliveryController::class)->group(function() {
             Route::get('/', 'index');
             Route::post('/save', 'save')->name('delivery.save');
         });
     });
+
     Route::prefix('jti')->group(function () {
         Route::controller(JtiController::class)->group(function() {
             Route::get('/', 'index');
         });
     });
+
     Route::prefix('smb')->group(function () {
         Route::controller(SmbController::class)->group(function() {
             Route::get('/', 'index');
@@ -136,13 +140,17 @@ Route::middleware('auth')->group(function () {
             Route::post('/delivery', 'delivery')->name('smb.delivery');
         });
     });
+
     Route::prefix('s')->group(function () {
         Route::controller(SController::class)->group(function() {
             Route::get('/', 'index');
             Route::post('/', 'index')->name('s');
             Route::post('/save', 'save')->name('s-save');
+            Route::get('/add', 'add');
+            Route::post('/create', 'create');
         });
     });
+
     Route::prefix('reminder')->group(function () {
         Route::controller(ReminderController::class)->group(function() {
             Route::get('/', 'index');
@@ -153,6 +161,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/update/{id}', 'update');
         });
     });
+
 });
 
 require __DIR__.'/auth.php';

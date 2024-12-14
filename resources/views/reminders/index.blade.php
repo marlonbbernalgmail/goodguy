@@ -40,14 +40,24 @@
             <td>{{$reminder->title}}</td>
             <td>{{$reminder->details}}</td>
             <td>
-              <button class="btn btn-sm btn-primary">Edit</button>
+                <form action="{{ url('reminder/edit/' . $reminder->id) }}" method="GET" style="display:inline;">
+                    @csrf
+                    <button type="submit" class="btn btn-warning btn-sm">Edit</button>
+                </form>
+
+                <!-- Delete Button -->
+                <form action="{{ url('reminder/delete/' . $reminder->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this reminder?');">
+                    @csrf
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
             </td>
           </tr>
         @endforeach
         </tbody>
       </table>
       <!-- Add Button -->
-      <button class="btn btn-success w-100">Add Reminder</button>
+      <a href="{{ url('reminder\add') }}" class="btn btn-primary btn-sm w-100">Add</a>
+      <a href="{{ url('grocery') }}" class="btn btn-primary btn-sm mt-1 w-100">Grocery</a>
     </div>
   </div>
   

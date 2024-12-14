@@ -14,6 +14,7 @@ use App\Http\Controllers\DeliveryController;
 use App\Http\Controllers\JtiController;
 use App\Http\Controllers\SmbController;
 use App\Http\Controllers\SController;
+use App\Http\Controllers\ReminderController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -140,6 +141,13 @@ Route::middleware('auth')->group(function () {
             Route::get('/', 'index');
             Route::post('/', 'index')->name('s');
             Route::post('/save', 'save')->name('s-save');
+        });
+    });
+    Route::prefix('reminder')->group(function () {
+        Route::controller(ReminderController::class)->group(function() {
+            Route::get('/', 'index');
+            Route::get('/add', 'add');
+            Route::post('/save', 'save')->name('reminders.add');
         });
     });
 });

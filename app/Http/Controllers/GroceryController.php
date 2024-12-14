@@ -9,6 +9,7 @@ use App\Models\EconosaveItem;
 use App\Models\CashOnhand;
 use App\Models\EconosaveItemStock;
 use Illuminate\Support\Facades\DB;
+use App\Models\Reminder;
 use Carbon\Carbon;
 
 
@@ -25,7 +26,14 @@ class GroceryController extends Controller
             'status' => 'paid',
             'batch_date' => Carbon::now()->format('Ymd')
         ])->sum('mark_up');
-        return Inertia::render('Grocery/Index',['today_sales' => number_format($today_sales, 0), 'mark_up' => number_format($mark_up, 0)]);
+
+        $reminders = Reminder::all();
+
+        return Inertia::render('Grocery/Index',[
+            'today_sales' => number_format($today_sales, 0), 
+            'mark_up' => number_format($mark_up, 0),
+            'reminders' => $reminders
+        ]);
     }
 
     public function transact(Request $request)

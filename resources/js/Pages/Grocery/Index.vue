@@ -19,6 +19,13 @@
         </ol>
     </nav>
 
+    <div class="fixed top-10 right-5 w-64 p-4 sticky-note rounded-md">
+        <h1 class="text-lg font-bold mb-3 text-center">Reminders</h1>
+        <ul class="list-disc pl-5 space-y-2 text-sm">
+            <li v-for="reminder in reminders">{{ reminder.title }}</li>
+        </ul>
+    </div>
+
     <div class="flex items-center justify-center h-screen">
         <div>
           <div class="flex flex-col justify-center gap-4">
@@ -53,7 +60,8 @@
 
     const props = defineProps({
         today_sales: String,
-        mark_up: String
+        mark_up: String,
+        reminders: Object
     });
 </script>
     

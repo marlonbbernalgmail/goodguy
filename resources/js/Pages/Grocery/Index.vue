@@ -24,6 +24,7 @@
         <ul class="list-disc pl-5 space-y-2 text-sm">
             <li v-for="reminder in reminders">{{ reminder.title }}</li>
         </ul>
+        <a href="/reminder" class="btn btn-primary btn-sm w-100 mt-4">Add/Edit</a>
     </div>
 
     <div class="flex items-center justify-center h-screen">

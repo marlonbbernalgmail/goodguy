@@ -148,6 +148,9 @@ Route::middleware('auth')->group(function () {
             Route::get('/', 'index');
             Route::get('/add', 'add');
             Route::post('/save', 'save')->name('reminders.add');
+            Route::post('/delete/{id}', 'delete');
+            Route::get('/edit/{id}', 'edit');
+            Route::post('/update/{id}', 'update');
         });
     });
 });

@@ -15,6 +15,7 @@ use App\Http\Controllers\JtiController;
 use App\Http\Controllers\SmbController;
 use App\Http\Controllers\SController;
 use App\Http\Controllers\ReminderController;
+use App\Http\Controllers\PriceTagController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -159,6 +160,18 @@ Route::middleware('auth')->group(function () {
             Route::post('/delete/{id}', 'delete');
             Route::get('/edit/{id}', 'edit');
             Route::post('/update/{id}', 'update');
+        });
+    });
+
+    Route::prefix('price-tags')->group(function () {
+        Route::controller(PriceTagController::class)->group(function() {
+            Route::get('/', 'index');
+            Route::get('/add', 'add');
+            Route::post('/save', 'save');
+            Route::post('/delete/{id}', 'delete');
+            Route::get('/edit/{id}', 'edit');
+            Route::post('/update', 'update');
+            Route::get('/generate', 'generate');
         });
     });
 

@@ -14,6 +14,10 @@
       transform: translate(-50%, -50%);
       width: 400px;
     }
+    .card-body {
+      overflow: auto;
+      height: 500px;
+    }
   </style>
 </head>
 <body class="bg-light">
@@ -34,14 +38,18 @@
       <table class="table table-hover">
         <thead>
           <tr>
+            <th>#</th>
             <th scope="col">Item Name</th>
             <th scope="col">Short Name</th>
             <th scope="col">Actions</th>
           </tr>
         </thead>
         <tbody>
+        @php $counter = 1; @endphp
         @foreach($items as $item)
           <tr>
+            <td>{{ $counter }}</td>
+            @php $counter++; @endphp
             <td>{{$item->item_name}}</td>
             <td>{{$item->short_name}}</td>
             <td>
@@ -61,8 +69,9 @@
         </tbody>
       </table>
       <!-- Add Button -->
-      <a href="{{ url('price-tags\add') }}" class="btn btn-primary btn-sm w-100">Add</a>
+      
     </div>
+    <a href="{{ url('price-tags\add') }}" class="btn btn-primary btn-sm w-100">Add</a>
   </div>
   
   <!-- Bootstrap JS -->

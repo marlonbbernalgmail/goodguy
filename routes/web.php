@@ -16,6 +16,7 @@ use App\Http\Controllers\SmbController;
 use App\Http\Controllers\SController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\PriceTagController;
+use App\Http\Controllers\TagController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -175,6 +176,15 @@ Route::middleware('auth')->group(function () {
         });
     });
 
+    Route::prefix('tags')->group(function () {
+        Route::controller(TagController::class)->group(function() {
+            Route::get('/', 'index');
+            Route::post('/', 'index');
+            Route::get('/transaction-details/{id}','getTransactionDetails');
+            Route::post('/pay-transaction/{id}','markAsPaid');
+            
+        });
+    });
 });
 
 require __DIR__.'/auth.php';

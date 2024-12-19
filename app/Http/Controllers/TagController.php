@@ -39,7 +39,7 @@ class TagController extends Controller
         }
 
         return view('tag.index',[
-            'tags' => $this->tags->all(),
+            'tags' => $this->tags->allowedChanges(),
             'transactions' => $transactions,
             'grandTotal' => $grandTotal
         ]);

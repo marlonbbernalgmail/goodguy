@@ -7,14 +7,22 @@ use App\Models\GroceryTransaction;
 use App\Models\GroceryTransactionItem;
 use App\Models\EconosaveItem;
 use App\Models\CashOnhand;
-use App\Models\EconosaveItemStock;
-use Illuminate\Support\Facades\DB;
 use App\Models\Reminder;
 use Carbon\Carbon;
-
+use App\Getters\Tags;
+use App\Services\UpdateStockServices;
 
 class GroceryController extends Controller
 {
+
+    protected Tags $tags;
+    protected UpdateStockServices $updateStocks;
+    
+    public function __construct(Tags $tags, UpdateStockServices $updateStocks)
+    {
+        $this->tags = $tags;
+        $this->updateStocks = $updateStocks;
+    }
 
     public function index(Request $request)
     {
@@ -42,7 +50,7 @@ class GroceryController extends Controller
         return Inertia::render('Grocery/Transact',[
             'id' => $request->id,
             'status' => $transaction->status,
-            'tags' => $this->getEnumChoices('grocery_transactions', 'status'),
+            'tags' => $this->tags->all(['pending','paid']),
             'items' => EconosaveItem::all(), 
             'orders' => GroceryTransactionItem::where('transaction_id',$request->id)->get()
         ]);
@@ -101,7 +109,7 @@ class GroceryController extends Controller
     public function checkout(Request $r)
     {
 
-        $this->update_stock($r->transaction_id);
+        $this->updateStocks->update($r->transaction_id);
 
         GroceryTransaction::where('id', $r->transaction_id)->update(['status' => 'paid', 'total' => $r->total, 'mark_up' => $r->mark_up]);
         CashOnhand::create([
@@ -119,36 +127,9 @@ class GroceryController extends Controller
         ]);
     }
 
-    private function update_stock($transaction_id){
-        $items = GroceryTransactionItem::where('transaction_id', $transaction_id)->get();
-        foreach($items as $item){
-            $stock = EconosaveItemStock::where('id', $item->stock_id)->first();
-            if($stock){
-                $stock->count -= ($item->qty * $item->bundle);
-                $stock->update();
-            }
-        }
-    }
-
-    private function getEnumChoices(string $tableName, string $columnName): array
-    {
-        $result = DB::select(DB::raw("SHOW COLUMNS FROM `$tableName` WHERE Field = '$columnName'"));
-        
-        if (isset($result[0]->Type)) {
-            // Extract the enum values
-            preg_match('/^enum\((.*)\)$/', $result[0]->Type, $matches);
-            if (!empty($matches[1])) {
-                // Split and trim the values
-                return array_map(fn($value) => trim($value, "'"), explode(',', $matches[1]));
-            }
-        }
-    
-        return [];
-    }
-
     public function tag_as(Request $r){
 
-        $this->update_stock($r->transaction_id);
+        $this->updateStocks->update($r->transaction_id);
 
         GroceryTransaction::where('id', $r->transaction_id)->update([
             'status' => $r->tag,
@@ -157,6 +138,10 @@ class GroceryController extends Controller
         ]);
 
         return redirect()->route('grocery-index');
+    }
+
+    public function test(){
+        return Inertia::render('Test');
     }
 
 }

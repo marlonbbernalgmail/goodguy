@@ -9,6 +9,8 @@ Alpine.start();
 
 import { createApp, h } from 'vue'
 import { createInertiaApp } from '@inertiajs/vue3'
+import '@fortawesome/fontawesome-free/css/all.css';
+import '@fortawesome/fontawesome-free/js/all.js';
 
 createInertiaApp({
   resolve: name => {

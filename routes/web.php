@@ -100,6 +100,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/checkout', 'checkout');
             Route::get('/transactions', 'transactions');
             Route::post('/tag_as', 'tag_as');
+            Route::get('/test', 'test');
         });
         Route::controller(InventoryController::class)->group(function() {
             Route::get('/inventory', 'index');

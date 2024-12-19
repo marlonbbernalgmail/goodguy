@@ -1,25 +1,6 @@
 <template>
 
-    <nav class="flex p-4" aria-label="Breadcrumb">
-        <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
-            <li class="inline-flex items-center">
-                <a href="#" >
-
-                </a>
-                <Link
-                    href="/grocery"
-                    class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white"
-                >
-                    <svg class="w-3 h-3 me-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"/>
-                    </svg>
-                    Home
-                </Link> 
-            </li>
-        </ol>
-    </nav>
-
-    <div class="fixed top-10 right-5 w-64 p-4 sticky-note rounded-md">
+    <div class="fixed reminder-section top-10 right-5 w-64 p-4 sticky-note rounded-md">
         <h1 class="text-lg font-bold mb-3 text-center">Reminders</h1>
         <ul class="list-disc pl-5 space-y-2 text-sm">
             <li v-for="reminder in reminders">{{ reminder.title }}</li>
@@ -27,36 +8,19 @@
         <a href="/reminder" class="btn btn-primary btn-sm w-100 mt-4">Add/Edit</a>
     </div>
 
-    <div class="flex items-center justify-center h-screen">
-        <div>
-          <div class="flex flex-col justify-center gap-4">
-            <div class="flex items-center justify-between border-b pb-2">
-                <span class="text-2xl font-bold text-blue-600">[{{ today_sales }}]</span>
-                <span class="text-2xl font-bold text-blue-600">[{{ mark_up }}]</span>
-            </div>
-            <Link
-                as="button"
-                href="/grocery/inventory"
-                class="cuwi_btn1"
-            >Inventory
-            </Link>            
-            <Link
-                as="button"
-                href="/grocery/transact_new"
-                class="cuwi_btn1"
-            >Transact
-            </Link>
-            <Link
-                as="button"
-                href="/grocery/transactions"
-                class="cuwi_btn1"
-            >Transactions
-            </Link>
-          </div>
-      </div>
-    </div>
-</template> 
+    <MenuGrid :sales="today_sales" :markUp="mark_up" />
 
+</template>
+
+<style scoped>
+    @media (max-width: 768px) {
+        .reminder-section {
+            display: none;
+        }
+    }
+</style>
+
+  
 <script setup>
 
     const props = defineProps({
@@ -65,12 +29,15 @@
         reminders: Object
     });
 </script>
-    
+
 <script>
-    import { Link } from '@inertiajs/vue3'
+
+    import MenuGrid from './MenuGrid.vue';
 
     export default {
-        components: { Link }
-    }
+        components: {
+            MenuGrid
+        },
+    };
 
 </script>

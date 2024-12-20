@@ -1,86 +1,95 @@
 <template>
 
-    <nav class="flex p-4" aria-label="Breadcrumb">
-        <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
-            <li class="inline-flex items-center">
-                <a href="#" >
+    <div class="barcode-input-container">
+        <label for="barcode" class="barcode-label">Scan Barcode:</label>
+        <input
+            type="text"
+            id="barcode"
+            v-model="bcode" 
+            v-on:keyup.enter="submitBcode"
+            ref="barcodeInput"
+            placeholder="Enter or scan barcode"
+            class="barcode-input"
+        />
+    </div>
 
-                </a>
-                <Link
-                    href="/grocery"
-                    class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white"
-                >
-                    <svg class="w-3 h-3 me-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"/>
-                    </svg>
-                    Home
-                </Link> 
-            </li>
-        </ol>
-    </nav>
+    <div class="floating-scoreboard">
+        <h3>Total</h3>
+        <h1 class="scoreboard-total">₱{{ grand_total }}</h1>
+    </div>
 
-    <div class="flex items-top justify-center h-screen">
-        <div>
-            <input type="text" v-model="bcode" v-on:keyup.enter="submitBcode" ref='focusMe' class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
-            <div id="print" class="bg-white border rounded-lg shadow-lg px-6 py-8 max-w-md mx-auto mt-8">
-                <h1 class="font-bold text-2xl my-4 text-center text-blue-600">Econosave Minimart</h1>
-                <hr class="mb-2">
-                <div class="flex justify-between mb-6">
-                    <h1></h1>
-                    <div class="text-gray-700">
-                        <div>Date: {{ new Date().toLocaleString()}}</div>
-                        <div>Invoice #: {{ id }}</div>
-                    </div>
-                </div>
+    <div class="receipt-container">
 
-                <table class="w-full mb-8">
-                    <thead>
-                        <tr>
-                            <th class="text-left font-bold text-gray-700">Description</th>
-                            <th class="text-right font-bold text-gray-700">Amount</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="order in orders" :key="order.id" class="border-b dark:border-gray-700" @click="updateOrder(order)">
-                            <td class="text-left text-gray-700">{{ order.qty }} X {{ order.item_name }} @₱{{ order.unit_price }}</td>
-                            <td class="text-right text-gray-700">₱{{ order.sub_total }}</td>
-                        </tr>
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td class="text-left font-bold text-gray-700">Total</td>
-                            <td class="text-right font-bold text-gray-700">₱{{ grand_total }}</td>
-                        </tr>
-                    </tfoot>
-                </table>
-                <div class="text-gray-700 mb-2">This document is not valid for claim of input tax!</div>
+        <!-- Floating Buttons -->
+        <div class="floating-buttons">
+            <Link 
+                class="floating-button home"
+                href="/grocery"
+            >
+            <i class="fas fa-home"></i> <!-- Home Icon -->
+            </Link>
+            <button v-if="status == 'pending'" class="floating-button save" @click="checkoutModal">
+                <i class="fas fa-shopping-cart"></i> <!-- Checkout Icon -->
+            </button>
+            <button v-if="status != 'pending'" class="floating-button print" @click="printReceipt">
+                <i class="fas fa-print"></i> <!-- Print Icon -->
+            </button>
+            <button v-if="status == 'pending'" class="floating-button search" @click="searchModal">
+                <i class="fas fa-search"></i> <!-- Search Icon -->
+            </button>
+            <button v-if="status == 'pending'" class="floating-button tag" @click="tagAs">
+                <i class="fas fa-tag"></i> <!-- Tag Icon -->
+            </button>
+        </div>
+  
+        <!-- Header Section -->
+        <div class="receipt-header">
+            <h1 class="store-name">Econosave Minimart</h1>
+            <p class="store-details">
+                Sitio Paglabas San Pedro<br />
+                Morong Rizal
+            </p>
+        </div>
+  
+        <!-- Divider -->
+        <hr class="divider" />
+  
+        <!-- Receipt Details -->
+        <div class="receipt-details">
+            <p><strong>Receipt #: </strong>{{ id }}</p>
+            <p><strong>Date: </strong>{{ new Date().toLocaleString() }}</p>
+        </div>
+  
+        <!-- Divider -->
+        <hr class="divider" />
+  
+        <!-- Items Section -->
+        <div class="receipt-items">
+            <div v-for="order in orders" :key="order.id" class="item" @click="updateOrder(order)">
+                <div class="item-name">{{ order.item_name }}</div>
+                <div class="item-quantity">{{ order.qty }} x {{ order.unit_price }}</div>
+                <div class="item-total">{{ order.sub_total }}</div>
             </div>
-            <button v-if="status == 'pending'" type="button" 
-                @click="checkoutModal"
-                class="m-2 text-white bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:bg-gradient-to-br focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 shadow-lg shadow-blue-500/50 dark:shadow-lg dark:shadow-blue-800/80 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
-                >
-                checkout
-            </button>
-            <button v-if="status == 'pending'" type="button" 
-                @click="searchModal"
-                class="m-2 text-white bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:bg-gradient-to-br focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 shadow-lg shadow-blue-500/50 dark:shadow-lg dark:shadow-blue-800/80 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
-                >
-                Search
-            </button>
-            <button v-if="status != 'pending'" type="button" 
-                @click="print"
-                class="m-2 text-white bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:bg-gradient-to-br focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 shadow-lg shadow-blue-500/50 dark:shadow-lg dark:shadow-blue-800/80 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
-                >
-                Print
-            </button>
-            <button v-if="status == 'pending'" type="button" 
-                @click="tagAs"
-                class="m-2 text-white bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:bg-gradient-to-br focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 shadow-lg shadow-blue-500/50 dark:shadow-lg dark:shadow-blue-800/80 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
-                >
-                Tag as NS
-            </button>              
+        </div>
+  
+        <!-- Divider -->
+        <hr class="divider" />
+  
+        <!-- Totals Section -->
+        <div class="receipt-totals">
+            <div class="total-row total-grand">
+                <span>Total:</span>
+                <span>{{ grand_total }}</span>
+            </div>
+        </div>
+  
+        <!-- Footer Section -->
+        <div class="receipt-footer">
+            <p>Thank you for shopping with us!</p>
+            <p>This document is not valid for claim of input tax!</p>
         </div>
     </div>
+    
     <dialog id="my_modal_2" class="modal relative p-4 w-full max-w-md max-h-full">
         <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
             <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
@@ -200,7 +209,8 @@
             </div>
         </div>
     </dialog>
-</template> 
+
+  </template>
 
 <script setup>
     import { computed } from 'vue'
@@ -220,20 +230,19 @@
         });
         return count.toFixed(2);
     });
-
 </script>
-    
-<script>
+
+  <script>
+
     import { Link, useForm } from '@inertiajs/vue3'
     import { initFlowbite } from 'flowbite'
 
     export default {
         components: { Link },
-        mounted () {
-            setTimeout(() => {
-                this.$refs.focusMe.focus();
-            }, 10);
+        data() {
+            return {
 
+            };
         },
         data() {
             return {
@@ -295,15 +304,15 @@
                 snd.play();
                 this.bcode = "";
             },
-            print: function() {
-                var prtContent = document.getElementById("print");
-                var WinPrint = window.open('', '', 'left=0,top=0,width=400,height=900,toolbar=0,scrollbars=0,status=0');
-                WinPrint.document.write(prtContent.innerHTML);
-                WinPrint.document.close();
-                WinPrint.focus();
-                WinPrint.print();
-                WinPrint.close();
-            },
+            // print: function() {
+            //     var prtContent = document.getElementById("print");
+            //     var WinPrint = window.open('', '', 'left=0,top=0,width=400,height=900,toolbar=0,scrollbars=0,status=0');
+            //     WinPrint.document.write(prtContent.innerHTML);
+            //     WinPrint.document.close();
+            //     WinPrint.focus();
+            //     WinPrint.print();
+            //     WinPrint.close();
+            // },
             updateOrder: function (order) {
                 this.update_data = order;
                 my_modal_2.showModal();
@@ -364,7 +373,7 @@
                 });
 
                 if(this.is_print){
-                    this.print();
+                    this.printReceipt();
                 }
 
                 const form = useForm({
@@ -421,12 +430,306 @@
                 });
  
             },
-            mounted() {
-                setTimeout(() => {
-                    initFlowbite();
-                }, 20);
-            } 
-        },
-    }
+            printReceipt() {
+                const printContent = document.querySelector(".receipt-container");
+                const printWindow = window.open("", "_blank");
+                printWindow.document.open();
+                printWindow.document.write(`
+                <html>
+                    <head>
+                    <style>
+                        body {
+                            margin: 0;
+                            padding: 0;
+                            font-family: Arial, sans-serif;
+                            font-size: 12px;
+                            line-height: 1.5;
+                        }
+                        .receipt-container {
+                        width: 57mm; /* Adjust to your printer's paper width */
+                        margin: 0 auto;
+                        }
+                        .divider {
+                        border: none;
+                        border-top: 1px dashed #000;
+                        margin: 5px 0;
+                        }
+                        .receipt-header, .receipt-footer {
+                        text-align: center;
+                        }
+                        .receipt-items, .receipt-totals, .receipt-details {
+                            margin: 10px 0;
+                        }
 
+                        @media print {
+
+                        @page {
+                            margin: 10px; /* Removes headers and footers by setting margin to zero */
+                        }
+                        
+                        body { margin: 0; }
+
+                        body {
+                            margin: 0;
+                            padding: 0;
+                            font-family: Arial, sans-serif;
+                            font-size: 10px;
+                            line-height: 1.2;
+                        }
+
+                        .receipt-container {
+                            width: 57mm; /* Set the width to match the thermal paper */
+                            margin: 0 auto;
+                            padding: 5px; /* Add some padding for better presentation */
+                            box-sizing: border-box; /* Ensure padding doesn't affect the width */
+                        }
+
+                        .divider {
+                            border: none;
+                            border-top: 1px dashed #000;
+                            margin: 5px 0;
+                        }
+
+                        .receipt-header, .receipt-footer {
+                            text-align: center;
+                            margin-bottom: 5px;
+                        }
+
+                        .receipt-header h1 {
+                            font-size: 12px; /* Adjust for smaller paper size */
+                            margin: 0;
+                        }
+
+                        .receipt-details,
+                        .receipt-items,
+                        .receipt-totals {
+                            margin: 5px 0;
+                        }
+
+                        .item {
+                            display: flex;
+                            justify-content: space-between;
+                            margin-bottom: 5px;
+                        }
+
+                        .item-name {
+                            flex: 2;
+                            font-size: 10px; /* Smaller font for item names */
+                        }
+
+                        .item-quantity,
+                        .item-total {
+                            flex: 1;
+                            text-align: right;
+                            font-size: 10px;
+                        }
+
+                        .receipt-totals {
+                            font-size: 11px;
+                            font-weight: bold;
+                        }
+
+                        .floating-buttons,
+                        .barcode-input-container,
+                        .floating-scoreboard {
+                            display: none; /* Hide non-print elements */
+                        }
+                        }
+                    </style>
+                    </head>
+                    <body onload="window.print(); window.close();">
+                    ${printContent.innerHTML}
+                    </body>
+                </html>
+                `);
+                printWindow.document.close();
+            },
+        },
+
+        mounted() {
+            // Focus on the barcode input field upon loading the page
+            this.$nextTick(() => {
+                this.$refs.barcodeInput.focus();
+            });
+        },
+    };
 </script>
+  
+  <style scoped>
+  /* Receipt Container */
+  .receipt-container {
+    width: 700px;
+    margin: auto;
+    padding: 20px;
+    background-color: white;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 20px;
+    line-height: 1.5;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  
+
+  /* Header */
+  .receipt-header {
+    margin-bottom: 10px;
+  }
+  
+  .store-name {
+    font-size: 28px;
+    font-weight: bold;
+  }
+  
+  .store-details {
+    font-size: 16px;
+    color: gray;
+  }
+  
+  /* Divider */
+  .divider {
+    border: none;
+    border-top: 1px dashed #ccc;
+    margin: 10px 0;
+  }
+  
+  /* Details */
+  .receipt-details {
+    text-align: left;
+    font-size: 18px;
+  }
+  
+  /* Items */
+  .receipt-items {
+    text-align: left;
+    margin-bottom: 10px;
+  }
+  
+  .item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+  }
+  
+  .item-name {
+    flex: 2;
+  }
+  
+  .item-quantity {
+    flex: 1;
+    text-align: right;
+  }
+  
+  .item-total {
+    flex: 1;
+    text-align: right;
+  }
+  
+  /* Totals */
+  .receipt-totals {
+    text-align: right;
+    font-size: 18px;
+  }
+  
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+  }
+  
+  .total-grand {
+    font-weight: bold;
+    font-size: 22px;
+  }
+  
+  /* Footer */
+  .receipt-footer {
+    margin-top: 10px;
+    font-size: 16px;
+    color: gray;
+  }
+
+  .barcode-input-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.barcode-label {
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+
+.barcode-input {
+  width: 300px;
+  padding: 10px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.floating-scoreboard {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background-color: #007bff;
+  color: white;
+  padding: 15px 25px; /* Increased padding */
+  border-radius: 12px; /* Slightly larger border radius */
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.2); /* More pronounced shadow */
+  text-align: center;
+  z-index: 1000;
+  font-family: "Arial", sans-serif;
+  transform: scale(1.25); /* Scaled up by 25% */
+}
+
+.floating-scoreboard h3 {
+  margin: 0;
+  font-size: 22px; /* Increased font size */
+  font-weight: normal;
+}
+
+.scoreboard-total {
+  margin: 10px 0 0;
+  font-size: 30px; /* Increased font size */
+  font-weight: bold;
+}
+
+.floating-buttons {
+  position: absolute;
+  top: 20px;
+  right: -100px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.floating-button {
+    width: 60px; /* Increase button size */
+    height: 60px; /* Adjust height to match */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: white; /* Set background to white */
+    color: #007bff; /* Default icon color */
+    border: 2px solid transparent; /* Optional border */
+    border-radius: 5px;
+    font-size: 30px; /* Icon size */
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease, color 0.3s ease;
+}
+
+.floating-button:hover {
+    color: #0056b3; /* Darker icon color on hover */
+    transform: scale(1.1); /* Slightly enlarge on hover */
+}
+
+
+</style>
+  

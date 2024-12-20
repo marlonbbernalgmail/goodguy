@@ -141,7 +141,7 @@ class GroceryController extends Controller
     }
 
     public function test(){
-        return Inertia::render('Test');
+        return Inertia::render('Test2');
     }
 
 }

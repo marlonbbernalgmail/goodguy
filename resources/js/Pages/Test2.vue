@@ -1,70 +1,130 @@
 <template>
-    <div class="receipt-container">
-      <!-- Floating Buttons -->
-      <div class="floating-buttons">
-        <button class="floating-button save" @click="checkoutModal">checkout</button>
-        <button class="floating-button print" @click="handleClick('Print')">Print</button>
-        <button class="floating-button reset" @click="handleClick('Reset')">Reset</button>
-      </div>
-  
-      <!-- Header Section -->
-      <div class="receipt-header">
-        <h1 class="store-name">My Grocery Store</h1>
-        <p class="store-details">
-          123 Grocery Lane<br />
-          Townsville, TX 54321<br />
-          Phone: (123) 456-7890
-        </p>
-      </div>
-  
-      <!-- Divider -->
-      <hr class="divider" />
-  
-      <!-- Receipt Details -->
-      <div class="receipt-details">
-        <p><strong>Receipt #: </strong>{{ receiptNumber }}</p>
-        <p><strong>Date: </strong>{{ currentDate }}</p>
-        <p><strong>Cashier: </strong>{{ cashierName }}</p>
-      </div>
-  
-      <!-- Divider -->
-      <hr class="divider" />
-  
-      <!-- Items Section -->
-      <div class="receipt-items">
-        <div v-for="(item, index) in items" :key="index" class="item">
-          <div class="item-name">{{ item.name }}</div>
-          <div class="item-quantity">{{ item.quantity }} x {{ formatCurrency(item.price) }}</div>
-          <div class="item-total">{{ formatCurrency(item.total) }}</div>
-        </div>
-      </div>
-  
-      <!-- Divider -->
-      <hr class="divider" />
-  
-      <!-- Totals Section -->
-      <div class="receipt-totals">
-        <div class="total-row">
-          <span>Subtotal:</span>
-          <span>{{ formatCurrency(subtotal) }}</span>
-        </div>
-        <div class="total-row">
-          <span>Tax (5%):</span>
-          <span>{{ formatCurrency(tax) }}</span>
-        </div>
-        <div class="total-row total-grand">
-          <span>Total:</span>
-          <span>{{ formatCurrency(grandTotal) }}</span>
-        </div>
-      </div>
-  
-      <!-- Footer Section -->
-      <div class="receipt-footer">
-        <p>Thank you for shopping with us!</p>
-        <p>Visit again!</p>
-      </div>
+
+    <div class="barcode-input-container">
+        <label for="barcode" class="barcode-label">Scan Barcode:</label>
+        <input
+            type="text"
+            id="barcode"
+            v-model="bcode" 
+            v-on:keyup.enter="submitBcode"
+            ref="barcodeInput"
+            placeholder="Enter or scan barcode"
+            class="barcode-input"
+        />
     </div>
 
+    <div class="floating-scoreboard">
+        <h3>Total</h3>
+        <h1 class="scoreboard-total">₱{{ grand_total }}</h1>
+    </div>
+
+    <div class="receipt-container">
+
+        <!-- Floating Buttons -->
+        <div class="floating-buttons">
+            <button class="floating-button save" @click="checkoutModal">
+                <i class="fas fa-shopping-cart"></i> <!-- Checkout Icon -->
+            </button>
+            <button class="floating-button print" @click="printReceipt">
+                <i class="fas fa-print"></i> <!-- Print Icon -->
+            </button>
+            <button class="floating-button search" @click="searchModal">
+                <i class="fas fa-search"></i> <!-- Search Icon -->
+            </button>
+            <button class="floating-button tag" @click="tagAs">
+                <i class="fas fa-tag"></i> <!-- Tag Icon -->
+            </button>
+        </div>
+  
+        <!-- Header Section -->
+        <div class="receipt-header">
+            <h1 class="store-name">Econosave Minimart</h1>
+            <p class="store-details">
+                Sitio Paglabas San Pedro<br />
+                Morong Rizal
+            </p>
+        </div>
+  
+        <!-- Divider -->
+        <hr class="divider" />
+  
+        <!-- Receipt Details -->
+        <div class="receipt-details">
+            <p><strong>Receipt #: </strong>{{ id }}</p>
+            <p><strong>Date: </strong>{{ new Date().toLocaleString() }}</p>
+        </div>
+  
+        <!-- Divider -->
+        <hr class="divider" />
+  
+        <!-- Items Section -->
+        <div class="receipt-items">
+            <div v-for="order in orders" :key="order.id" class="item" @click="updateOrder(order)">
+                <div class="item-name">{{ order.item_name }}</div>
+                <div class="item-quantity">{{ order.qty }} x {{ order.unit_price }}</div>
+                <div class="item-total">{{ order.sub_total }}</div>
+            </div>
+        </div>
+  
+        <!-- Divider -->
+        <hr class="divider" />
+  
+        <!-- Totals Section -->
+        <div class="receipt-totals">
+            <div class="total-row total-grand">
+                <span>Total:</span>
+                <span>{{ grand_total }}</span>
+            </div>
+        </div>
+  
+        <!-- Footer Section -->
+        <div class="receipt-footer">
+            <p>Thank you for shopping with us!</p>
+            <p>This document is not valid for claim of input tax!</p>
+        </div>
+    </div>
+    
+    <dialog id="my_modal_2" class="modal relative p-4 w-full max-w-md max-h-full">
+        <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+            <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                <form method="dialog" class="modal-backdrop">
+                    <button class="btn">
+                        <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                    </svg>                        
+                    </button>
+                </form>
+            </div>
+            <div class="modal-box">
+                <div class="p-4 md:p-5">
+                    <button @click="updateQtyShowModal" class="w-full text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">Update Quantity</button>
+                    <button @click="removeOrder" class="w-full mt-4 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">Remove</button>
+                </div>
+            </div>
+        </div>
+    </dialog>
+    <dialog id="update_qty" class="modal relative p-4 w-full max-w-md max-h-full">
+        <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+            <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                <form method="dialog" class="modal-backdrop">
+                    <button @click="closeModal" class="btn">
+                        <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                    </svg>                        
+                    </button>
+                </form>
+            </div>
+            <div class="modal-box">
+                <div class="p-4 md:p-5"> 
+                    <label class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Quantity</label>
+                    <div class="relative">
+                        <input type="number" v-model="update_data.qty" class="block w-full p-4 ps-10 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Quantity" required />
+                        <button type="submit" @click="submitUpdateQty" class="text-white absolute end-2.5 bottom-2.5 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">Update</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
     <dialog id="checkoutModal" class="modal relative p-4 w-full max-w-md max-h-full">
         <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
             <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
@@ -96,53 +156,397 @@
             </div>
         </div>
     </dialog>
+    <dialog id="searchModal" class="modal relative p-4 w-full max-w-md max-h-full">
+        <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+            <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                <form method="dialog" class="modal-backdrop">
+                    <button @click="closeModal" class="btn">
+                        <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                    </svg>                        
+                    </button>
+                </form>
+            </div>
+            <div class="modal-box">
+                <div class="p-4 md:p-5"> 
+                    <div>
+                        <input type="text" v-model="searchInput" @input="searchItem" ref="searchModal" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                    </div>
+                    <div>
+                        <ul v-if="searchResult" class="border border-gray-200 bg-gray-100 rounded-lg mt-2 text-lg font-bold">
+                            <li v-for="res in searchResult" @click="clickedResult(res.barcode)"  class="w-full px-4 py-2 border-gray-400">[{{ res.item_price }}] {{ res.item_name }}</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+    <dialog id="tagAsModal" class="modal relative p-4 w-full max-w-md max-h-full">
+        <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+            <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                <form method="dialog" class="modal-backdrop">
+                    <button @click="closeModal" class="btn">
+                        <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                    </svg>                        
+                    </button>
+                </form>
+            </div>
+            <div class="modal-box">
+                <div class="p-4 md:p-5">
+                    <ul class="max-w-md space-y-1 text-gray-500 list-disc list-inside dark:text-gray-400">
+                        <li v-for="tag in tags" :key="tag" @click="tagAsClicked(tag)">
+                            {{ tag }}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </dialog>
 
   </template>
-  
+
+<script setup>
+    import { computed } from 'vue'
+
+    const props = defineProps({
+        id: String,
+        status: String,
+        items: Object,
+        orders: Object,
+        tags: Array
+    });
+
+    const grand_total = computed(() => {
+        var count = 0;
+        props.orders.forEach((order) => {
+            count += order.sub_total;
+        });
+        return count.toFixed(2);
+    });
+</script>
+
   <script>
 
+    import { useForm } from '@inertiajs/vue3'
     import { initFlowbite } from 'flowbite'
 
-  export default {
-    data() {
-      return {
-        receiptNumber: "12345",
-        currentDate: new Date().toLocaleString(),
-        cashierName: "John Doe",
-        items: [
-          { name: "Apple", quantity: 2, price: 0.5, total: 1.0 },
-          { name: "Banana", quantity: 5, price: 0.3, total: 1.5 },
-          { name: "Milk", quantity: 1, price: 2.0, total: 2.0 },
-        ],
-      };
-    },
-    computed: {
-      subtotal() {
-        return this.items.reduce((sum, item) => sum + item.total, 0);
-      },
-      tax() {
-        return this.subtotal * 0.05;
-      },
-      grandTotal() {
-        return this.subtotal + this.tax;
-      },
-    },
-    methods: {
-      formatCurrency(amount) {
-        return `$${amount.toFixed(2)}`;
-      },
-      handleClick(action) {
-        alert(`${action} button clicked!`);
-      },
-        checkoutModal: function(){
-            setTimeout(() => {
-                    this.$refs.receivedAmount.focus();
-            }, 10);
-            checkoutModal.showModal();
+    export default {
+        data() {
+            return {
+
+            };
         },
-    },
-  };
-  </script>
+        data() {
+            return {
+                bcode: "",
+                change: 0,
+                received_amount: "",
+                is_print: true,
+                update_data: {
+
+                },
+                searchInput: "",
+                searchResult: {}
+            };
+        },
+        methods: {
+            submitBcode: function () {
+
+                if(this.bcode == ""){
+                    this.submitFailed();
+                    return false;
+                }
+
+                var bcode = this.bcode;
+                var qty = 1;
+
+                if (this.bcode.includes('@')) {
+                    var resultArr = this.bcode.split('@');
+                    bcode = resultArr[1];
+                    if(this.isValidNumber(resultArr[0])){
+                        qty = resultArr[0];
+                    }
+                }
+
+                let result = this.items.filter((item) => item.barcode == bcode);
+
+                if(typeof result[0] !== 'undefined'){
+                    let data = result[0];
+                    data.transaction_id = this.id;
+                    data.qty = qty;
+                    const form = useForm(data);                
+                    form.post('/grocery/transact_add', {
+                        preserveScroll: true,
+                        onSuccess: () => this.submitSuccess()
+                    });
+                }else{
+                    this.submitFailed();
+                } 
+            },
+            isValidNumber: function(value) {
+                return !isNaN(value) && isFinite(parseFloat(value));
+            },
+            submitFailed: function(){
+                this.bcode = "";
+                var audio = new Audio('/beep-10.mp3');
+                audio.play();
+            },
+            submitSuccess: function() {
+                var snd = new Audio("/collect-5930.mp3");  
+                snd.play();
+                this.bcode = "";
+            },
+            // print: function() {
+            //     var prtContent = document.getElementById("print");
+            //     var WinPrint = window.open('', '', 'left=0,top=0,width=400,height=900,toolbar=0,scrollbars=0,status=0');
+            //     WinPrint.document.write(prtContent.innerHTML);
+            //     WinPrint.document.close();
+            //     WinPrint.focus();
+            //     WinPrint.print();
+            //     WinPrint.close();
+            // },
+            updateOrder: function (order) {
+                this.update_data = order;
+                my_modal_2.showModal();
+            },
+            updateQtyShowModal: function(){
+                my_modal_2.close();
+                update_qty.showModal();
+            },
+            submitUpdateQty: function(){
+                this.update_data.sub_total = this.update_data.unit_price * this.update_data.qty;
+                const form = useForm(this.update_data);                
+                form.post('/grocery/transact_qty', {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        this.submitSuccess();
+                        update_qty.close();
+                    }
+                });
+            },
+            removeOrder: function(){
+                const form = useForm(this.update_data);                
+                form.post('/grocery/transact_remove', {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        this.submitSuccess();
+                        my_modal_2.close();
+                    }
+                });
+            },
+            checkoutModal: function(){
+                setTimeout(() => {
+                    this.$refs.receivedAmount.focus();
+                }, 10);
+                checkoutModal.showModal();
+            },
+            searchModal: function(){
+                setTimeout(() => {
+                    this.$refs.searchModal.focus();
+                }, 10);
+                searchModal.showModal();
+            },
+            receivedAmount: function(){
+                var count = 0;
+                this.orders.forEach((order) => {
+                    count += order.sub_total;
+                });
+                var amount = this.received_amount - count.toFixed(2);
+                this.change = amount.toFixed(2);
+            },
+            checkout: function(){
+
+                let total = 0;
+                let mark_up = 0;
+
+                this.orders.forEach((order) => {
+                    total += order.sub_total;
+                    mark_up += order.mark_up * order.qty;
+                });
+
+                if(this.is_print){
+                    this.printReceipt();
+                }
+
+                const form = useForm({
+                    transaction_id: this.id,
+                    total: total,
+                    mark_up: mark_up
+                });                
+                form.post('/grocery/checkout', {
+                    preserveScroll: true
+                });
+            },
+            togglePrint: function(event){
+                this.is_print = event.target.checked;
+            },
+            searchItem: function(){
+                if(this.searchInput.length > 2){
+                    this.searchResult = this.items.filter((datum) =>
+                        {
+                            if(datum.item_name){
+                                return datum.item_name.toLowerCase().includes(this.searchInput.toLowerCase());
+                            }
+                        }
+                    );
+                }
+            },
+            clickedResult: function(bcode)
+            {
+                this.bcode = bcode;
+                this.submitBcode();
+                searchModal.close();
+            },
+            tagAs: function()
+            {
+                tagAsModal.showModal();
+            },
+            tagAsClicked: function(tag){
+                let total = 0;
+                let mark_up = 0;
+
+                this.orders.forEach((order) => {
+                    total += order.sub_total;
+                    mark_up += order.mark_up * order.qty;
+                });
+
+                const form = useForm({
+                    transaction_id: this.id,
+                    total: total,
+                    mark_up: mark_up,
+                    tag: tag
+                });
+
+                form.post('/grocery/tag_as', {
+                    preserveScroll: true
+                });
+ 
+            },
+            printReceipt() {
+                const printContent = document.querySelector(".receipt-container");
+                const printWindow = window.open("", "_blank");
+                printWindow.document.open();
+                printWindow.document.write(`
+                <html>
+                    <head>
+                    <style>
+                        body {
+                            margin: 0;
+                            padding: 0;
+                            font-family: Arial, sans-serif;
+                            font-size: 12px;
+                            line-height: 1.5;
+                        }
+                        .receipt-container {
+                        width: 57mm; /* Adjust to your printer's paper width */
+                        margin: 0 auto;
+                        }
+                        .divider {
+                        border: none;
+                        border-top: 1px dashed #000;
+                        margin: 5px 0;
+                        }
+                        .receipt-header, .receipt-footer {
+                        text-align: center;
+                        }
+                        .receipt-items, .receipt-totals, .receipt-details {
+                            margin: 10px 0;
+                        }
+
+                        @media print {
+
+                        @page {
+                            margin: 10px; /* Removes headers and footers by setting margin to zero */
+                        }
+                        
+                        body { margin: 0; }
+
+                        body {
+                            margin: 0;
+                            padding: 0;
+                            font-family: Arial, sans-serif;
+                            font-size: 10px;
+                            line-height: 1.2;
+                        }
+
+                        .receipt-container {
+                            width: 57mm; /* Set the width to match the thermal paper */
+                            margin: 0 auto;
+                            padding: 5px; /* Add some padding for better presentation */
+                            box-sizing: border-box; /* Ensure padding doesn't affect the width */
+                        }
+
+                        .divider {
+                            border: none;
+                            border-top: 1px dashed #000;
+                            margin: 5px 0;
+                        }
+
+                        .receipt-header, .receipt-footer {
+                            text-align: center;
+                            margin-bottom: 5px;
+                        }
+
+                        .receipt-header h1 {
+                            font-size: 12px; /* Adjust for smaller paper size */
+                            margin: 0;
+                        }
+
+                        .receipt-details,
+                        .receipt-items,
+                        .receipt-totals {
+                            margin: 5px 0;
+                        }
+
+                        .item {
+                            display: flex;
+                            justify-content: space-between;
+                            margin-bottom: 5px;
+                        }
+
+                        .item-name {
+                            flex: 2;
+                            font-size: 10px; /* Smaller font for item names */
+                        }
+
+                        .item-quantity,
+                        .item-total {
+                            flex: 1;
+                            text-align: right;
+                            font-size: 10px;
+                        }
+
+                        .receipt-totals {
+                            font-size: 11px;
+                            font-weight: bold;
+                        }
+
+                        .floating-buttons,
+                        .barcode-input-container,
+                        .floating-scoreboard {
+                            display: none; /* Hide non-print elements */
+                        }
+                        }
+                    </style>
+                    </head>
+                    <body onload="window.print(); window.close();">
+                    ${printContent.innerHTML}
+                    </body>
+                </html>
+                `);
+                printWindow.document.close();
+            },
+        },
+
+        mounted() {
+            // Focus on the barcode input field upon loading the page
+            this.$nextTick(() => {
+                this.$refs.barcodeInput.focus();
+            });
+        },
+    };
+</script>
   
   <style scoped>
   /* Receipt Container */
@@ -164,58 +568,7 @@
     transform: translate(-50%, -50%);
   }
   
-  /* Floating Buttons */
-  .floating-buttons {
-    position: absolute;
-    top: 20px;
-    right: -100px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  
-  .floating-button {
-    width: 80px;
-    padding: 10px;
-    background-color: #007bff;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.3s ease, transform 0.2s ease;
-  }
-  
-  .floating-button:hover {
-    background-color: #0056b3;
-    transform: scale(1.1);
-  }
-  
-  .save {
-    background-color: #28a745; /* Green */
-  }
-  
-  .save:hover {
-    background-color: #218838;
-  }
-  
-  .print {
-    background-color: #ffc107; /* Yellow */
-  }
-  
-  .print:hover {
-    background-color: #e0a800;
-  }
-  
-  .reset {
-    background-color: #dc3545; /* Red */
-  }
-  
-  .reset:hover {
-    background-color: #c82333;
-  }
-  
+
   /* Header */
   .receipt-header {
     margin-bottom: 10px;
@@ -293,5 +646,83 @@
     font-size: 16px;
     color: gray;
   }
-  </style>
+
+  .barcode-input-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.barcode-label {
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+
+.barcode-input {
+  width: 300px;
+  padding: 10px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.floating-scoreboard {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background-color: #007bff;
+  color: white;
+  padding: 15px 25px; /* Increased padding */
+  border-radius: 12px; /* Slightly larger border radius */
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.2); /* More pronounced shadow */
+  text-align: center;
+  z-index: 1000;
+  font-family: "Arial", sans-serif;
+  transform: scale(1.25); /* Scaled up by 25% */
+}
+
+.floating-scoreboard h3 {
+  margin: 0;
+  font-size: 22px; /* Increased font size */
+  font-weight: normal;
+}
+
+.scoreboard-total {
+  margin: 10px 0 0;
+  font-size: 30px; /* Increased font size */
+  font-weight: bold;
+}
+
+.floating-buttons {
+  position: absolute;
+  top: 20px;
+  right: -100px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.floating-button {
+    width: 60px; /* Increase button size */
+    height: 60px; /* Adjust height to match */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: white; /* Set background to white */
+    color: #007bff; /* Default icon color */
+    border: 2px solid transparent; /* Optional border */
+    border-radius: 5px;
+    font-size: 30px; /* Icon size */
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease, color 0.3s ease;
+}
+
+.floating-button:hover {
+    color: #0056b3; /* Darker icon color on hover */
+    transform: scale(1.1); /* Slightly enlarge on hover */
+}
+
+
+</style>
   

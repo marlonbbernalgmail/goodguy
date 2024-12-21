@@ -14,7 +14,6 @@
     @if ($barcode)
         <form action="{{ url('s/create') }}" method="POST">
             @csrf
-        <input type="hidden" name="barcode" value="{{$barcode}}" >
         <div class="row mt-2">
 
             <div class="col-md-2">

@@ -1,16 +1,18 @@
 <template>
-
+    <div class="page-container">
     <div class="barcode-input-container">
         <label for="barcode" class="barcode-label">Scan Barcode:</label>
-        <input
+        <div class="barcode-input-wrapper">
+            <input
             type="text"
             id="barcode"
-            v-model="bcode" 
+            v-model="bcode"
             v-on:keyup.enter="submitBcode"
             ref="barcodeInput"
             placeholder="Enter or scan barcode"
             class="barcode-input"
-        />
+            />
+        </div>
     </div>
 
     <div class="floating-scoreboard">
@@ -209,7 +211,7 @@
             </div>
         </div>
     </dialog>
-
+</div>
   </template>
 
 <script setup>
@@ -569,7 +571,7 @@
     line-height: 1.5;
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
     text-align: center;
-    position: absolute;
+    position: absolute; 
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
@@ -604,11 +606,22 @@
     font-size: 18px;
   }
   
-  /* Items */
-  .receipt-items {
-    text-align: left;
-    margin-bottom: 10px;
-  }
+/* Make the receipt-items section scrollable */
+.receipt-items {
+  max-height: 300px; /* Adjust height as needed */
+  overflow-y: auto; /* Enable vertical scrolling */
+  padding-right: 10px; /* Add space for scrollbar */
+}
+
+/* Optional: Add a scrollbar style for a better look */
+.receipt-items::-webkit-scrollbar {
+  width: 8px;
+}
+
+.receipt-items::-webkit-scrollbar-thumb {
+  background-color: #ccc;
+  border-radius: 4px;
+}
   
   .item {
     display: flex;
@@ -658,27 +671,45 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 20px;
+  margin-top: 20px;
+  font-family: Arial, sans-serif;
 }
 
 .barcode-label {
-  font-size: 16px;
-  margin-bottom: 5px;
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #4a4a4a;
+}
+
+.barcode-input-wrapper {
+    display: flex;
+    align-items: center; /* Centers content vertically */
+    position: relative;
+    width: 300px;
 }
 
 .barcode-input {
-  width: 300px;
-  padding: 10px;
+  width: 100%;
+  padding: 10px 40px 10px 15px;
   font-size: 16px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
+  border: 2px solid #8a8fcc; /* Match with your theme */
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.barcode-input:focus {
+  border-color: #757ab3; /* Slightly darker for focus */
+  box-shadow: 0 0 8px rgba(117, 122, 179, 0.5);
+  outline: none;
 }
 
 .floating-scoreboard {
   position: fixed;
   top: 20px;
   right: 20px;
-  background-color: #007bff;
+  background-color: #8A8FCC;
   color: white;
   padding: 15px 25px; /* Increased padding */
   border-radius: 12px; /* Slightly larger border radius */
@@ -717,7 +748,7 @@
     justify-content: center;
     align-items: center;
     background-color: white; /* Set background to white */
-    color: #007bff; /* Default icon color */
+    color: #8A8FCC; /* Default icon color */
     border: 2px solid transparent; /* Optional border */
     border-radius: 5px;
     font-size: 30px; /* Icon size */

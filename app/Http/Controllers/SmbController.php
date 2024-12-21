@@ -58,11 +58,16 @@ class SmbController extends Controller
                 'qty' => 0,
                 'price' => 205,
                 'total' => 0                
+            ],
+            'smla' => [
+                'qty' => 0,
+                'price' => 832,
+                'total' => 0                
             ]
         ];
         if ($request->isMethod('post')) {
 
-            foreach(['rhl','rh5','gran','pp','sml','mabe'] as $code){
+            foreach(['rhl','rh5','gran','pp','sml','mabe','smla'] as $code){
                 if($request->$code > 0){
                     $data[$code]['qty'] = $request->$code;
                     $sub_total = $request->$code * $data[$code]['price'];

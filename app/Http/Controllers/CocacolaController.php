@@ -6,6 +6,7 @@ use App\Models\EconosaveItemStock;
 use App\Getters\ProductSalesLast7Days;
 use App\Getters\ProductStocksByCompany;
 use App\Helpers\ExtractUniqueDates;
+use App\Helpers\CalculateTotalAndAverage;
 use LPrice;
 
 
@@ -20,7 +21,8 @@ class CocacolaController extends Controller
             'products' => ProductStocksByCompany::get('coca-cola'),
             'sales' => $sales,
             'dates' => ExtractUniqueDates::get($sales),
-            'company' => 'Coca Cola'
+            'company' => 'Coca Cola',
+            'totalAndAverage' => CalculateTotalAndAverage::get($sales)
         ]);
 
     }

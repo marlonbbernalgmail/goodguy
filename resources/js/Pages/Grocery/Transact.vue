@@ -222,7 +222,7 @@
         status: String,
         items: Object,
         orders: Object,
-        tags: Array
+        tags: Object
     });
 
     const grand_total = computed(() => {
@@ -402,8 +402,8 @@
                 }
             },
             clickedResult: function(bcode)
-            {
-                this.bcode = bcode;
+            {   
+                this.bcode += bcode;
                 this.submitBcode();
                 searchModal.close();
             },

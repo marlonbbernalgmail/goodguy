@@ -17,6 +17,7 @@ use App\Http\Controllers\SController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\PriceTagController;
 use App\Http\Controllers\TagController;
+use App\Http\Controllers\RcController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -120,6 +121,12 @@ Route::middleware('auth')->group(function () {
             Route::get('/', 'index')->name('cocacola-index');
             Route::get('/calculator', 'calculator');
             Route::post('/calculator', 'calculator')->name('cocacola.calc');
+        });
+    });
+
+    Route::prefix('arc')->group(function () {
+        Route::controller(RcController::class)->group(function() {
+            Route::get('/', 'index');
         });
     });
 

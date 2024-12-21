@@ -51,7 +51,7 @@
 
 <script>
 
-import { Link } from '@inertiajs/vue3'
+  import { Link } from '@inertiajs/vue3'
 
   export default {
 
@@ -82,7 +82,7 @@ import { Link } from '@inertiajs/vue3'
   };
 </script>
   
-  <style scoped>
+<style scoped>
   /* Overall Container */
   .container {
     max-width: 900px;

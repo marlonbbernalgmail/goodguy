@@ -1,5 +1,5 @@
 <template>
-
+    <div class="page-container">
     <div class="barcode-input-container">
         <label for="barcode" class="barcode-label">Scan Barcode:</label>
         <div class="barcode-input-wrapper">
@@ -211,7 +211,7 @@
             </div>
         </div>
     </dialog>
-
+</div>
   </template>
 
 <script setup>
@@ -571,7 +571,7 @@
     line-height: 1.5;
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
     text-align: center;
-    position: absolute;
+    position: absolute; 
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
@@ -606,11 +606,22 @@
     font-size: 18px;
   }
   
-  /* Items */
-  .receipt-items {
-    text-align: left;
-    margin-bottom: 10px;
-  }
+/* Make the receipt-items section scrollable */
+.receipt-items {
+  max-height: 300px; /* Adjust height as needed */
+  overflow-y: auto; /* Enable vertical scrolling */
+  padding-right: 10px; /* Add space for scrollbar */
+}
+
+/* Optional: Add a scrollbar style for a better look */
+.receipt-items::-webkit-scrollbar {
+  width: 8px;
+}
+
+.receipt-items::-webkit-scrollbar-thumb {
+  background-color: #ccc;
+  border-radius: 4px;
+}
   
   .item {
     display: flex;

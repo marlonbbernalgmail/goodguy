@@ -47,12 +47,17 @@ class GroceryController extends Controller
     public function transact(Request $request)
     {
         $transaction = GroceryTransaction::find($request->id);
+
+        $orders = GroceryTransactionItem::where('transaction_id', $request->id)
+        ->orderBy('id', 'desc')
+        ->get();
+
         return Inertia::render('Grocery/Transact',[
             'id' => $request->id,
             'status' => $transaction->status,
             'tags' => $this->tags->all(['pending','paid']),
             'items' => EconosaveItem::all(), 
-            'orders' => GroceryTransactionItem::where('transaction_id',$request->id)->get()
+            'orders' => $orders
         ]);
     }
 

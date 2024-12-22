@@ -6,6 +6,7 @@ use App\Models\EconosaveItemStock;
 use App\Getters\ProductSalesLast7Days;
 use App\Getters\ProductStocksByCompany;
 use App\Helpers\ExtractUniqueDates;
+use App\Helpers\CalculateTotalAndAverage;
 
 
 class SmbController extends Controller
@@ -20,7 +21,8 @@ class SmbController extends Controller
             'products' => ProductStocksByCompany::get('smb'),
             'sales' => $sales,
             'dates' => ExtractUniqueDates::get($sales),
-            'company' => 'SMB'
+            'company' => 'SMB',
+            'totalAndAverage' => CalculateTotalAndAverage::get($sales)
         ]);
 
     }

@@ -6,10 +6,33 @@ use Carbon\Carbon;
 use App\Models\EconosaveItemStock;
 use App\Models\CashOnhand;
 use App\Models\DeliveryOrder;
+use App\Models\Batch;
 
 
 class DeliveryController extends Controller
 {
+
+    public function home(){
+
+        return view('delivery.home');
+
+    }
+
+    public function batch(Request $request){
+
+        pre($request->all());
+        return view('delivery.batch');
+
+    }
+
+    public function newBatch(){
+        $batch = Batch::create([
+            'name' => Carbon::now()->timezone('Asia/Manila')->format('YMD:his')
+        ]);
+
+        return redirect()->to('/delivery/batch?batchId=' . $batch->id );
+    }
+
 
     public function index(){
 

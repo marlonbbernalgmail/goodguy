@@ -42,8 +42,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/', function () {
         return inertia('App');
     });
-    Route::get('/delivery', function () {
-        return inertia('Delivery');
+
+    Route::prefix('delivery')->group(function () {
+        Route::controller(DeliveryController::class)->group(function() {
+            Route::get('/', 'home');
+            Route::get('/batch', 'batch');
+            Route::get('/newBatch', 'newBatch');
+        });
     });
     // Route::get('/customer-create', function () {
     //     return inertia('CustomerCreate');
@@ -64,6 +69,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/delivery-update-qty', [BatchController::class, 'update_qty']);
     Route::post('/ delivery-delete-order', [BatchController::class, 'delete_order']);
     Route::get('/batch-order-summary', [BatchController::class, 'batch_order_summary']);
+
     Route::prefix('laundry')->group(function () {
         Route::controller(LaundryController::class)->group(function() {
             Route::get('/', 'index');
@@ -90,109 +96,116 @@ Route::middleware('auth')->group(function () {
             Route::get('/reports', 'reports');
         });
     });
-    Route::prefix('grocery')->group(function () {
-        Route::controller(GroceryController::class)->group(function() {
-            Route::get('/', 'index')->name('grocery-index');
-            Route::get('/transact', 'transact')->name('grocery-transact');
-            Route::post('/transact_add', 'transact_ad');
-            Route::get('/transact_new', 'transact_new');
-            Route::post('/transact_qty', 'transact_qty');
-            Route::post('/transact_remove', 'transact_remove');
-            Route::post('/checkout', 'checkout');
-            Route::get('/transactions', 'transactions');
-            Route::post('/tag_as', 'tag_as');
-            Route::get('/test', 'test');
-        });
-        Route::controller(InventoryController::class)->group(function() {
-            Route::get('/inventory', 'index');
-            Route::get('/inventory/add', 'add')->name('inventory-add');
-            Route::post('/inventory/get_or_create', 'get_or_create');
-            Route::post('/inventory/update', 'update');
-            Route::get('/inventory/suysing', 'suysing');
-        });
-    });
-    Route::get('/uploads', [UploadsController::class, 'index'])->name('uploads.form');
-    Route::post('/uploads', [UploadsController::class, 'upload_file'])->name('uploads.file');
-    Route::get('/price-editor', [UploadsController::class, 'price_editor']);
-    Route::post('/price-editor', [UploadsController::class, 'price_update'])->name('price.edit');
 
-    Route::prefix('coca-cola')->group(function () {
-        Route::controller(CocacolaController::class)->group(function() {
-            Route::get('/', 'index')->name('cocacola-index');
-            Route::get('/calculator', 'calculator');
-            Route::post('/calculator', 'calculator')->name('cocacola.calc');
+
+    Route::middleware(['role:admin,super admin'])->group(function () {
+
+        Route::prefix('grocery')->group(function () {
+            Route::controller(GroceryController::class)->group(function() {
+                Route::get('/', 'index')->name('grocery-index');
+                Route::get('/transact', 'transact')->name('grocery-transact');
+                Route::post('/transact_add', 'transact_ad');
+                Route::get('/transact_new', 'transact_new');
+                Route::post('/transact_qty', 'transact_qty');
+                Route::post('/transact_remove', 'transact_remove');
+                Route::post('/checkout', 'checkout');
+                Route::get('/transactions', 'transactions');
+                Route::post('/tag_as', 'tag_as');
+                Route::get('/test', 'test');
+            });
+            Route::controller(InventoryController::class)->group(function() {
+                Route::get('/inventory', 'index');
+                Route::get('/inventory/add', 'add')->name('inventory-add');
+                Route::post('/inventory/get_or_create', 'get_or_create');
+                Route::post('/inventory/update', 'update');
+                Route::get('/inventory/suysing', 'suysing');
+            });
         });
+        Route::get('/uploads', [UploadsController::class, 'index'])->name('uploads.form');
+        Route::post('/uploads', [UploadsController::class, 'upload_file'])->name('uploads.file');
+        Route::get('/price-editor', [UploadsController::class, 'price_editor']);
+        Route::post('/price-editor', [UploadsController::class, 'price_update'])->name('price.edit');
+    
+        Route::prefix('coca-cola')->group(function () {
+            Route::controller(CocacolaController::class)->group(function() {
+                Route::get('/', 'index')->name('cocacola-index');
+                Route::get('/calculator', 'calculator');
+                Route::post('/calculator', 'calculator')->name('cocacola.calc');
+            });
+        });
+    
+        Route::prefix('arc')->group(function () {
+            Route::controller(RcController::class)->group(function() {
+                Route::get('/', 'index');
+            });
+        });
+    
+        Route::prefix('dashboard-delivery')->group(function () {
+            Route::controller(DeliveryController::class)->group(function() {
+                Route::get('/', 'index');
+                Route::post('/save', 'save')->name('delivery.save');
+            });
+        });
+    
+        Route::prefix('jti')->group(function () {
+            Route::controller(JtiController::class)->group(function() {
+                Route::get('/', 'index');
+            });
+        });
+    
+        Route::prefix('smb')->group(function () {
+            Route::controller(SmbController::class)->group(function() {
+                Route::get('/', 'index');
+                Route::get('/delivery', 'delivery');
+                Route::post('/delivery', 'delivery')->name('smb.delivery');
+            });
+        });
+    
+        Route::prefix('s')->group(function () {
+            Route::controller(SController::class)->group(function() {
+                Route::get('/', 'index');
+                Route::post('/', 'index')->name('s');
+                Route::post('/save', 'save')->name('s-save');
+                Route::get('/add', 'add');
+                Route::post('/create', 'create');
+            });
+        });
+    
+        Route::prefix('reminder')->group(function () {
+            Route::controller(ReminderController::class)->group(function() {
+                Route::get('/', 'index');
+                Route::get('/add', 'add');
+                Route::post('/save', 'save')->name('reminders.add');
+                Route::post('/delete/{id}', 'delete');
+                Route::get('/edit/{id}', 'edit');
+                Route::post('/update/{id}', 'update');
+            });
+        });
+    
+        Route::prefix('price-tags')->group(function () {
+            Route::controller(PriceTagController::class)->group(function() {
+                Route::get('/', 'index');
+                Route::get('/add', 'add');
+                Route::post('/save', 'save');
+                Route::post('/delete/{id}', 'delete');
+                Route::get('/edit/{id}', 'edit');
+                Route::post('/update', 'update');
+                Route::get('/generate', 'generate');
+            });
+        });
+       
+        Route::prefix('tags')->group(function () {
+            Route::controller(TagController::class)->group(function() {
+                Route::get('/', 'index');
+                Route::post('/', 'index');
+                Route::get('/transaction-details/{id}','getTransactionDetails');
+                Route::post('/pay-transaction/{id}','markAsPaid');
+                
+            });
+        });
+
     });
 
-    Route::prefix('arc')->group(function () {
-        Route::controller(RcController::class)->group(function() {
-            Route::get('/', 'index');
-        });
-    });
-
-    Route::prefix('dashboard-delivery')->group(function () {
-        Route::controller(DeliveryController::class)->group(function() {
-            Route::get('/', 'index');
-            Route::post('/save', 'save')->name('delivery.save');
-        });
-    });
-
-    Route::prefix('jti')->group(function () {
-        Route::controller(JtiController::class)->group(function() {
-            Route::get('/', 'index');
-        });
-    });
-
-    Route::prefix('smb')->group(function () {
-        Route::controller(SmbController::class)->group(function() {
-            Route::get('/', 'index');
-            Route::get('/delivery', 'delivery');
-            Route::post('/delivery', 'delivery')->name('smb.delivery');
-        });
-    });
-
-    Route::prefix('s')->group(function () {
-        Route::controller(SController::class)->group(function() {
-            Route::get('/', 'index');
-            Route::post('/', 'index')->name('s');
-            Route::post('/save', 'save')->name('s-save');
-            Route::get('/add', 'add');
-            Route::post('/create', 'create');
-        });
-    });
-
-    Route::prefix('reminder')->group(function () {
-        Route::controller(ReminderController::class)->group(function() {
-            Route::get('/', 'index');
-            Route::get('/add', 'add');
-            Route::post('/save', 'save')->name('reminders.add');
-            Route::post('/delete/{id}', 'delete');
-            Route::get('/edit/{id}', 'edit');
-            Route::post('/update/{id}', 'update');
-        });
-    });
-
-    Route::prefix('price-tags')->group(function () {
-        Route::controller(PriceTagController::class)->group(function() {
-            Route::get('/', 'index');
-            Route::get('/add', 'add');
-            Route::post('/save', 'save');
-            Route::post('/delete/{id}', 'delete');
-            Route::get('/edit/{id}', 'edit');
-            Route::post('/update', 'update');
-            Route::get('/generate', 'generate');
-        });
-    });
-
-    Route::prefix('tags')->group(function () {
-        Route::controller(TagController::class)->group(function() {
-            Route::get('/', 'index');
-            Route::post('/', 'index');
-            Route::get('/transaction-details/{id}','getTransactionDetails');
-            Route::post('/pay-transaction/{id}','markAsPaid');
-            
-        });
-    });
 });
 
 require __DIR__.'/auth.php';

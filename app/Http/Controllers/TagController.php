@@ -6,6 +6,7 @@ use App\Models\GroceryTransactionItem;
 use App\Models\CashOnhand;
 use App\Getters\Tags;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 
 
@@ -67,8 +68,17 @@ class TagController extends Controller
         }
 
         if($transaction->status == 'jojo' || $transaction->status == 'len'){
-            return response()->json(['message' => 'Permission Denied.'], 404);
+
+            $user = Auth::user();
+
+            $role = $user->role; // Access the role attribute
+
+            if ($role !== 'super admin') {
+                return response()->json(['message' => 'Unauthorized'], 403); // Prevent data manipulation for non-admin users
+            }
+            
         }
+        
         // Update the status to 'paid'
 
         $transaction->status = 'paid';

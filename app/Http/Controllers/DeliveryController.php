@@ -7,6 +7,10 @@ use App\Models\EconosaveItemStock;
 use App\Models\CashOnhand;
 use App\Models\DeliveryOrder;
 use App\Models\Batch;
+use App\Models\Customer;
+use App\Models\BatchCustomer;
+use App\Models\DeliveryProduct;
+use App\Models\EconosaveItem;
 
 
 class DeliveryController extends Controller
@@ -20,17 +24,180 @@ class DeliveryController extends Controller
 
     public function batch(Request $request){
 
-        pre($request->all());
-        return view('delivery.batch');
+        $batch = Batch::find($request->batchId);
+
+        $customers = Customer::all();
+
+        $batchCustomers = BatchCustomer::join('econosave_customers','econosave_customers.id','=','batch_customers.customer_id')
+            ->where('batch_customers.batch_id', $request->batchId)
+            ->select('econosave_customers.name', 'batch_customers.batch_id', 'batch_customers.customer_id','batch_customers.id')
+            ->get();
+
+        return view('delivery.batch',compact('batch','customers','batchCustomers'));
 
     }
 
+    public function addCustomer(Request $r){
+
+        BatchCustomer::firstOrCreate([
+            'batch_id' => $r->batch_id,
+            'customer_id' => $r->customer_id,
+        ], 
+        [
+            'batch_id' => $r->batch_id,
+            'customer_id' => $r->customer_id,
+            'customer_name' => $r->customer_name
+        ]);
+
+        return redirect()->to('/delivery/batch?batchId=' . $r->batch_id );
+
+    }
+
+
     public function newBatch(){
         $batch = Batch::create([
-            'name' => Carbon::now()->timezone('Asia/Manila')->format('YMD:his')
+            'name' => Carbon::now()->timezone('Asia/Manila')->format('Ymd:his')
         ]);
 
         return redirect()->to('/delivery/batch?batchId=' . $batch->id );
+    }
+
+    public function createOrder($id)
+    {
+
+        $batchCustomers = BatchCustomer::join('econosave_customers','econosave_customers.id','=','batch_customers.customer_id')
+            ->join('econosave_batches', 'econosave_batches.id', '=', 'batch_customers.batch_id')
+            ->where('batch_customers.id', $id)
+            ->select('econosave_customers.name', 'batch_customers.batch_id', 'batch_customers.customer_id','econosave_batches.name as batch_name', 'is_special')
+            ->first();
+
+        $orders = DeliveryOrder::join('econosave_items','econosave_items.id','product_id')
+                    ->where('batch_customer_id', $id)
+                    ->select('econosave_items.item_name','qty','sub_total', 'econosave_items.item_price', 'delivery_price','cage')
+                    ->get();
+
+        // Group by cage and sum the qty for each cage
+        $cageCounts = $orders->groupBy('cage')
+            ->map(function ($group) {
+                return $group->sum('qty'); // Sum the qty for each cage type
+            });
+
+        return view('delivery.createOrder',[
+            'batch_name' => $batchCustomers->batch_name,
+            'batch_id' => $batchCustomers->batch_id,
+            'customer_name' => $batchCustomers->name,
+            'batch_customer_id' => $id,
+            'is_special' => $batchCustomers->is_special,
+            'orders' => $orders,
+            'cageCounts' => $cageCounts     
+        ]);
+
+    } 
+    
+    public function addCustomerOrder(Request $request){
+
+        $input = $request->input('barcode');
+    
+        // Initialize default values
+        $qty = 1; // Default quantity
+        $barcode = trim($input);
+    
+        // Check if the input contains the '@' symbol
+        if (strpos($input, '@') !== false) {
+            [$qty, $barcode] = explode('@', $input, 2);
+    
+            // Convert qty to a float and sanitize barcode
+            $qty = (float) $qty;
+            $barcode = trim($barcode);
+    
+        }
+
+        $item = EconosaveItem::where('barcode', $barcode)->first();
+
+        
+
+        if($item){
+
+            $itemPrice = ($request->is_special == 1) 
+                ? $item->item_price 
+                : ($item->delivery_price ?? $item->item_price);
+
+            // Find the order or create a new instance
+            $order = DeliveryOrder::firstOrNew(
+                [
+                    'batch_customer_id' => $request->batch_customer_id,
+                    'product_id' => $item->id,
+                ]
+            );
+
+            // Update the quantity and subtotal
+            $order->qty = ($order->exists ? $order->qty : 0) + $qty;
+            $order->sub_total = $order->qty * $itemPrice;
+
+            // Save the record
+            $order->save();
+
+        }
+    
+        return redirect()->back();
+
+    }
+
+    public function updateSpecialStatus(Request $request){
+
+        $batchCustomerId = $request->input('batch_customer_id');
+        $isSpecial = $request->input('is_special');
+    
+        // Update the is_special status in the database
+        BatchCustomer::where('id', $batchCustomerId)
+            ->update(['is_special' => $isSpecial]);
+
+        $orders = DeliveryOrder::join('econosave_items','econosave_items.id','product_id')
+            ->where('batch_customer_id', $batchCustomerId)
+            ->select('econosave_items.item_name','qty','sub_total', 'econosave_items.item_price', 'delivery_price')
+            ->get();
+
+
+        $priceColumn = $isSpecial 
+            ? 'econosave_items.item_price' 
+            : 'COALESCE(econosave_items.delivery_price, econosave_items.item_price)';
+
+        DB::table('delivery_orders')
+            ->join('econosave_items', 'econosave_items.id', '=', 'delivery_orders.product_id')
+            ->where('delivery_orders.batch_customer_id', $batchCustomerId) // Condition from joined table
+            ->update([
+                'delivery_orders.sub_total' => DB::raw("delivery_orders.qty * $priceColumn") // Update with joined column
+            ]);        
+
+    
+        // Redirect back with a success message
+        return redirect()->back()->with('success', 'Special status updated successfully!');
+
+    }
+
+    public function batchOrdersSummary($batchId){
+
+        $orders = DeliveryOrder::join('econosave_items', 'econosave_items.id', '=', 'product_id')
+        ->join('batch_customers', 'batch_customers.id', '=', 'delivery_orders.batch_customer_id')
+        ->where('batch_customers.batch_id', $batchId)
+        ->groupBy('econosave_items.id', 'econosave_items.item_name', 'econosave_items.cage') // Include cage in GROUP BY
+        ->select(
+            'econosave_items.item_name',
+            'econosave_items.cage',
+            DB::raw('SUM(qty) as total_qty')
+        )
+        ->get();
+    
+
+        // Group by cage and sum the qty for each cage
+        $cageCounts = $orders->filter(function ($order) {
+                return !empty($order->cage);
+            })->groupBy('cage')
+            ->map(function ($group) {
+                return $group->sum('total_qty'); // Sum the quantities for each cage
+            });
+
+        return view('delivery.batchOrdersSummary', compact('orders','cageCounts','batchId'));
     }
 
 
@@ -73,6 +240,55 @@ class DeliveryController extends Controller
         return redirect()->back();
     }
 
+    public function batches(){
+
+        $batches = Batch::where('is_completed','no')->orderBy('id', 'DESC')->limit(10)->get();
+
+        return view('delivery.batches', compact('batches'));
+
+    }
+
+    public function deleteBatch($id){
+
+        $batch = Batch::findOrFail($id);
+        $batch->delete();
+    
+        return redirect('/delivery/batches')->with('success', 'Batch deleted successfully.');
+
+    }
+
+    public function markCompleted($id){
+
+        $batch = Batch::findOrFail($id);
+        $batch->is_completed = 'yes'; // Update the status to 'completed'
+        $batch->save();
+    
+        return redirect('/delivery/batches')->with('success', 'Batch marked as completed.');
+
+    }
+
+    public function printReceipt($id){
+
+        $batchCustomer = BatchCustomer::with('orders')->findOrFail($id);
+        
+        $customer_name = $batchCustomer->customer->name;
+        $batch_name = $batchCustomer->batch->name;
+
+        // Load orders with item details
+        $orders = $batchCustomer->orders->map(function ($order) {
+            return [
+                'item_name' => $order->item->item_name ?? 'Unknown Item', // Fetch item_name from related model
+                'qty' => $order->qty,
+                'sub_total' => $order->sub_total,
+                'item_price' => $order->item_price,
+                'delivery_price' => $order->delivery_price,
+            ];
+        });
+
+    
+        return view('delivery.receipt', compact('customer_name', 'batch_name', 'orders'));   
+
+    }
 
 
 }

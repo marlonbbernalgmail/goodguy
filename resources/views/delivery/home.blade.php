@@ -69,7 +69,7 @@
         <i class="fas fa-plus"></i>
         Create New Batch
       </a>
-      <a href="#" class="custom-btn">
+      <a href="{{url('/delivery/batches')}}" class="custom-btn">
         <i class="fas fa-boxes"></i>
         Batches
       </a>

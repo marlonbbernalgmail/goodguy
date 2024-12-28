@@ -50,51 +50,51 @@ class BatchController extends Controller
      
     // }
 
-    public function add_customer(Request $r){
-        BatchCustomer::firstOrCreate([
-            'batch_id' => $r->batch_id,
-            'customer_id' => $r->customer_id,
-        ], 
-        [
-            'batch_id' => $r->batch_id,
-            'customer_id' => $r->customer_id,
-            'customer_name' => $r->customer_name
-        ]);
-    }
+    // public function add_customer(Request $r){
+    //     BatchCustomer::firstOrCreate([
+    //         'batch_id' => $r->batch_id,
+    //         'customer_id' => $r->customer_id,
+    //     ], 
+    //     [
+    //         'batch_id' => $r->batch_id,
+    //         'customer_id' => $r->customer_id,
+    //         'customer_name' => $r->customer_name
+    //     ]);
+    // }
 
-    public function create_order(Request $r)
-    {
-        $products = DeliveryProduct::orderBy('id', 'DESC')->get();
-        $orders = DB::table('delivery_orders')
-        ->leftJoin('delivery_products', 'delivery_products.id', '=', 'delivery_orders.product_id')
-        ->where('delivery_orders.batch_customer_id', $r->id)
-        ->select('delivery_orders.*', 'delivery_products.name as product_name', 'delivery_products.delivery_price', 'delivery_products.pick_up_price')
-        ->get();
+    // public function create_order(Request $r)
+    // {
+    //     $products = DeliveryProduct::orderBy('id', 'DESC')->get();
+    //     $orders = DB::table('delivery_orders')
+    //     ->leftJoin('delivery_products', 'delivery_products.id', '=', 'delivery_orders.product_id')
+    //     ->where('delivery_orders.batch_customer_id', $r->id)
+    //     ->select('delivery_orders.*', 'delivery_products.name as product_name', 'delivery_products.delivery_price', 'delivery_products.pick_up_price')
+    //     ->get();
 
-        return Inertia::render('Batch/CreateOrder',[
-            'batch_name' => $r->batch_name,
-            'customer_name' => $r->customer_name,
-            'batch_customer_id' => $r->id,
-            'products' => $products,
-            'orders' => $orders
-        ]);
-    }
+    //     return Inertia::render('Batch/CreateOrder',[
+    //         'batch_name' => $r->batch_name,
+    //         'customer_name' => $r->customer_name,
+    //         'batch_customer_id' => $r->id,
+    //         'products' => $products,
+    //         'orders' => $orders
+    //     ]);
+    // }
 
-    public function add_customer_order(Request $r){
+    // public function add_customer_order(Request $r){
 
-        $product = DeliveryProduct::find($r->product_id);
-        DeliveryOrder::firstOrCreate([
-            'batch_customer_id' => $r->batch_customer_id,
-            'product_id' => $r->product_id,
-        ], 
-        [
-            'batch_customer_id' => $r->batch_customer_id,
-            'product_id' => $r->product_id,
-            'qty' => $r->qty,
-            'sub_total' => $product->delivery_price * $r->qty
-        ]);
+    //     $product = DeliveryProduct::find($r->product_id);
+    //     DeliveryOrder::firstOrCreate([
+    //         'batch_customer_id' => $r->batch_customer_id,
+    //         'product_id' => $r->product_id,
+    //     ], 
+    //     [
+    //         'batch_customer_id' => $r->batch_customer_id,
+    //         'product_id' => $r->product_id,
+    //         'qty' => $r->qty,
+    //         'sub_total' => $product->delivery_price * $r->qty
+    //     ]);
 
-    }
+    // }
 
     public function update_qty(Request $r){
         DeliveryOrder::where( 'id' , $r->order_id)->update([

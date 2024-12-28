@@ -40,7 +40,9 @@ class SController extends Controller
                         'is_price_locked',
                         'category',
                         'company',
-                        'barcode'
+                        'barcode',
+                        'cage',
+                        'delivery_price'
                     ) 
                     ->where('econosave_items.barcode', '=', $request->barcode)
                     ->first();

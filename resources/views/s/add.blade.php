@@ -37,6 +37,10 @@
                     <label  class="form-label">Company</label>
                     <input type="text" name="company" class="form-control" >
                 </div>
+                <div class="mb-3">
+                    <label  class="form-label">Case</label>
+                    <input type="text" name="cage" class="form-control" >
+                </div>
             </div>
 
             <div class="col-md-2">
@@ -56,6 +60,10 @@
                     <label  class="form-label">Locked Price</label>
                     <input type="text" name="is_price_locked" class="form-control" >
                 </div>
+                <div class="mb-3">
+                    <label  class="form-label">Delivery Price</label>
+                    <input type="text" name="delivery_price" class="form-control" >
+                </div>                
             </div>
 
             <div class="col-md-1">

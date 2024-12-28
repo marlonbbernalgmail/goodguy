@@ -48,6 +48,22 @@ Route::middleware('auth')->group(function () {
             Route::get('/', 'home');
             Route::get('/batch', 'batch');
             Route::get('/newBatch', 'newBatch');
+            Route::post('/addCustomer', 'addCustomer');
+            Route::get('/createOrder/{id}', 'createOrder');
+            Route::post('/addCustomerOrder', 'addCustomerOrder');
+            Route::post('/updateSpecialStatus', 'updateSpecialStatus');
+            Route::get('/batchOrdersSummary/{id}', 'batchOrdersSummary');
+            Route::get('/batches', 'batches');
+            Route::get('/printReceipt/{batch_customer_id}', 'printReceipt');
+
+
+            Route::middleware(['role:super admin'])->group(function () {
+                Route::post('/deleteBatch/{id}', 'deleteBatch');
+            });
+            
+            Route::middleware(['role:super admin, admin'])->group(function () {
+                Route::post('/markCompleted/{id}', 'markCompleted');
+            });
         });
     });
     // Route::get('/customer-create', function () {

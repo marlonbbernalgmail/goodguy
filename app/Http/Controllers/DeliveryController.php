@@ -115,7 +115,6 @@ class DeliveryController extends Controller
         $item = EconosaveItem::where('barcode', $barcode)->first();
 
         
-
         if($item){
 
             $itemPrice = ($request->is_special == 1) 

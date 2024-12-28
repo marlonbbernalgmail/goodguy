@@ -14,16 +14,6 @@ class DeliveryOrder extends Model
 
     use HasFactory;
 
-    protected $fillable = [
-        'batch_customer_id',
-        'item_name',
-        'qty',
-        'sub_total',
-        'item_price',
-        'delivery_price',
-        // Other fillable attributes
-    ];
-
     // Define relationship with BatchCustomer
     public function batchCustomer()
     {

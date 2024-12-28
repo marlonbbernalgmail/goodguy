@@ -14,7 +14,7 @@ class SController extends Controller
 
     public function __construct()
     {
-        $this->items = ['item_name','item_price','mark_up','bundle','is_price_locked','barcode'];
+        $this->items = ['item_name','item_price','mark_up','bundle','is_price_locked','barcode','cage', 'delivery_price'];
         $this->stocks = ['count','category', 'company'];
     }   
     

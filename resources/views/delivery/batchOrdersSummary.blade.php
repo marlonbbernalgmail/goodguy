@@ -74,8 +74,15 @@
   </a>
 </div>
 
-  <div class="container-box">
+  <div class="container-box position-relative">
+
+  <!-- Total Amount -->
+  <div class="text-end" style="position: absolute; top: 10px; right: 20px;">
+    <h5><strong>Total Amount:</strong> <span id="total-amount">{{ $totalAmount ?? '0.00' }}</span></h5>
+  </div>
+
     <h3 class="text-center mb-4">Batch Order Summary</h3>
+
 
     <!-- Table for Batch Order Summary -->
     <div class="table-responsive">

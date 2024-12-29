@@ -11,10 +11,21 @@ use App\Models\Customer;
 use App\Models\BatchCustomer;
 use App\Models\DeliveryProduct;
 use App\Models\EconosaveItem;
+use App\Models\GroceryTransaction;
+use App\Models\GroceryTransactionItem;
+use App\Services\UpdateStockServices;
+
 
 
 class DeliveryController extends Controller
 {
+
+    protected UpdateStockServices $updateStocks;
+
+    public function __construct(UpdateStockServices $updateStocks)
+    {
+        $this->updateStocks = $updateStocks;
+    }
 
     public function home(){
 
@@ -38,6 +49,12 @@ class DeliveryController extends Controller
     }
 
     public function addCustomer(Request $r){
+
+        $batch = Batch::findOrFail($r->batch_id);
+
+        if($batch->locked){
+            return redirect()->back();
+        }        
 
         BatchCustomer::firstOrCreate([
             'batch_id' => $r->batch_id,
@@ -73,7 +90,7 @@ class DeliveryController extends Controller
 
         $orders = DeliveryOrder::join('econosave_items','econosave_items.id','product_id')
                     ->where('batch_customer_id', $id)
-                    ->select('econosave_items.item_name','qty','sub_total', 'econosave_items.item_price', 'delivery_price','cage')
+                    ->select('econosave_items.item_name','qty','sub_total', 'econosave_items.item_price', 'delivery_price','cage','delivery_orders.id')
                     ->get();
 
         // Group by cage and sum the qty for each cage
@@ -95,6 +112,12 @@ class DeliveryController extends Controller
     } 
     
     public function addCustomerOrder(Request $request){
+
+        $batch = Batch::findOrFail($request->batch_id);
+
+        if($batch->locked){
+            return redirect()->back();
+        }
 
         $input = $request->input('barcode');
     
@@ -144,6 +167,12 @@ class DeliveryController extends Controller
 
     public function updateSpecialStatus(Request $request){
 
+        $batch = Batch::findOrFail($request->batch_id);
+
+        if($batch->locked){
+            return redirect()->back();
+        }
+
         $batchCustomerId = $request->input('batch_customer_id');
         $isSpecial = $request->input('is_special');
     
@@ -183,10 +212,12 @@ class DeliveryController extends Controller
         ->select(
             'econosave_items.item_name',
             'econosave_items.cage',
-            DB::raw('SUM(qty) as total_qty')
+            DB::raw('SUM(qty) as total_qty'),
+            DB::raw('SUM(delivery_orders.sub_total) as sub_total')
         )
         ->get();
     
+        $totalAmount = $orders->sum('sub_total');
 
         // Group by cage and sum the qty for each cage
         $cageCounts = $orders->filter(function ($order) {
@@ -196,7 +227,7 @@ class DeliveryController extends Controller
                 return $group->sum('total_qty'); // Sum the quantities for each cage
             });
 
-        return view('delivery.batchOrdersSummary', compact('orders','cageCounts','batchId'));
+        return view('delivery.batchOrdersSummary', compact('orders','cageCounts','batchId', 'totalAmount'));
     }
 
 
@@ -258,6 +289,59 @@ class DeliveryController extends Controller
 
     public function markCompleted($id){
 
+        $total = 0;
+        $markUp = 0;
+
+        $deliveryOrders = DeliveryOrder::join('batch_customers', 'delivery_orders.batch_customer_id', '=', 'batch_customers.id')
+            ->join('econosave_items','econosave_items.id', '=', 'delivery_orders.product_id')
+            ->where('batch_customers.batch_id', $id)
+            ->select('delivery_orders.qty', 'delivery_orders.sub_total','delivery_orders.is_special','econosave_items.*')
+            ->get();
+
+        $transact = GroceryTransaction::create([
+            'batch_date' => Carbon::now()->format('Ymd')
+        ]);
+
+        foreach($deliveryOrders as $order){
+
+            $price = $order->item_price;
+            $mark_up = $order->mark_up * $order->qty;
+            
+            if(!$order->is_special && $order->delivery_price){
+                $price = $order->delivery_price;
+                $mark_up += ($order->delivery_price - $order->item_price) * $order->qty;
+            }
+
+            GroceryTransactionItem::create([
+                'barcode' => $order->barcode,
+                'transaction_id' => $transact->id,
+                'item_name' => $order->item_name,
+                'unit_price' => $price,
+                'stock_id' => $order->stock_id,
+                'bundle' => $order->bundle,
+                'qty' => $order->qty,
+                'sub_total' => $order->sub_total,
+                'mark_up2' => $order->mark_up,
+                'mark_up' => $order->mark_up
+            ]);
+
+            $total += $order->sub_total;
+            $markUp += $mark_up;
+        }
+
+        $this->updateStocks->update($transact->id);
+
+        $transact->status = 'paid';
+        $transact->total = $total;
+        $transact->mark_up = $markUp;
+        $transact->update();
+
+        CashOnhand::create([
+            'amount' => $total,
+            'from' => 'sales',
+            'batch_date' => Carbon::now()->format('Ymd')
+        ]);
+
         $batch = Batch::findOrFail($id);
         $batch->is_completed = 'yes'; // Update the status to 'completed'
         $batch->save();
@@ -289,5 +373,25 @@ class DeliveryController extends Controller
 
     }
 
+    public function toggleLock($batchId){
+
+        $batch = Batch::findOrFail($batchId);
+        $batch->locked = !$batch->locked;
+        $batch->save();
+
+        return redirect()->back();
+    }
+
+    public function deleteOrder(Request $request){
+
+        $batch = Batch::findOrFail($request->batch_id);
+
+        if(!$batch->locked){
+            $order = DeliveryOrder::findOrFail($request->order_id);
+            $order->delete();
+        }
+
+        return redirect()->back();
+    }
 
 }

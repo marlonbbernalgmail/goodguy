@@ -55,14 +55,15 @@ Route::middleware('auth')->group(function () {
             Route::get('/batchOrdersSummary/{id}', 'batchOrdersSummary');
             Route::get('/batches', 'batches');
             Route::get('/printReceipt/{batch_customer_id}', 'printReceipt');
-
-
+            Route::post('/deleteOrder', 'deleteOrder');
+            
             Route::middleware(['role:super admin'])->group(function () {
                 Route::post('/deleteBatch/{id}', 'deleteBatch');
             });
             
             Route::middleware(['role:super admin, admin'])->group(function () {
                 Route::post('/markCompleted/{id}', 'markCompleted');
+                Route::post('/toggleLock/{id}', 'toggleLock');
             });
         });
     });

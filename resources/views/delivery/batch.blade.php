@@ -149,29 +149,38 @@
       @endforelse
     </div>
 
-    <!-- View Batch Orders Summary -->
-    <div class="text-center mt-4">
-      <a href="{{ url('/delivery/batchOrdersSummary/' . $batch->id) }}" class="summary-btn">
-        <i class="fas fa-list me-2"></i> View Batch Orders Summary
-      </a>
-    </div>
+      <div class="d-flex justify-content-between mt-4">
+        <!-- Unlock/Lock Batch -->
+        @if (auth()->user()->role === 'super admin' || auth()->user()->role === 'admin')
+          <form action="{{ url('/delivery/toggleLock/' . $batch->id) }}" method="POST" class="d-inline-block">
+            @csrf
+            <button type="submit" class="btn btn-light border" title="{{ $batch->locked ? 'Unlock Batch' : 'Lock Batch' }}">
+              <i class="fas {{ $batch->locked ? 'fa-lock' : 'fa-unlock' }}"></i>
+            </button>
+          </form>
+        @endif
 
-    <!-- Delete Batch Button -->
-    <div class="text-center mt-3">
-
-        <a href="{{ url('/delivery/batches') }}" class="btn btn-secondary" style="margin-bottom: 10px;">
-            <i class="fas fa-arrow-left me-2"></i> Back to Batches
+        <!-- Back to Batches -->
+        <a href="{{ url('/delivery/batches') }}" class="btn btn-light border" title="Back to Batches">
+          <i class="fas fa-arrow-left"></i>
         </a>
 
-        @if (auth()->user()->role === 'super admin') <!-- Check if user is super admin -->
-        <form action="{{ url('/delivery/deleteBatch/' . $batch->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this batch? This action cannot be undone.')">
+        <!-- View Batch Orders Summary -->
+        <a href="{{ url('/delivery/batchOrdersSummary/' . $batch->id) }}" class="btn btn-light border" title="View Batch Orders Summary">
+          <i class="fas fa-list"></i>
+        </a>
+
+        <!-- Delete Batch -->
+        @if (auth()->user()->role === 'super admin')
+          <form action="{{ url('/delivery/deleteBatch/' . $batch->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this batch? This action cannot be undone.')" class="d-inline-block">
             @csrf
-        <button type="submit" class="delete-btn">
-            <i class="fas fa-trash me-2"></i> Delete Batch
-        </button>
-        </form>
+            <button type="submit" class="btn btn-light border" title="Delete Batch">
+              <i class="fas fa-trash"></i>
+            </button>
+          </form>
         @endif
     </div>
+
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>

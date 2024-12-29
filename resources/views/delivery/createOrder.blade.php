@@ -76,7 +76,7 @@
         @csrf
         <input type="hidden" name="batch_customer_id" value="{{ $batch_customer_id }}">
         <input type="hidden" name="is_special" value="0"> <!-- Default hidden input -->
-
+        <input type="hidden" name="batch_id" value="{{$batch_id}}">
         <div class="d-flex align-items-center">
             <!-- Toggle -->
             <div class="form-check form-switch">
@@ -103,6 +103,7 @@
         <input type="text" class="form-control" id="barcode" name="barcode" placeholder="Enter barcode" required>
         <input type="hidden" name="batch_customer_id" value="{{$batch_customer_id}}">
         <input type="hidden" name="is_special" value="{{$is_special}}">
+        <input type="hidden" name="batch_id" value="{{$batch_id}}">
       </div>
       <button type="submit" class="btn btn-primary w-100">
         <i class="fas fa-plus"></i> Add Order
@@ -114,31 +115,78 @@
       <thead>
         <tr>
           <th>Product</th>
-          <th>
-            #
-          </th>
-          <th>Total</th>
+          <th>Quantity</th>
+          <th class="text-end">Total</th>
         </tr>
       </thead>
       <tbody>
-
-          @foreach ($orders as $order)
-          <tr>
-            <td>{{ $order->item_name }}</td>
-            @php
-                $price = $is_special 
-                    ? $order->item_price 
-                    : ($order->delivery_price ?? $order->item_price);
-            @endphp
-            <td>{{ $order->qty }} @ {{ $price }}</td>
-            <td class="text-end">{{ number_format($order->sub_total, 2) }}</td>
-          </tr>
-          @endforeach
-
+        @foreach ($orders as $order)
+        <tr class="product-row" 
+            data-item-name="{{ $order->item_name }}" 
+            data-order-id="{{ $order->id }}">
+          <td>{{ $order->item_name }}</td>
+          @php
+            $price = $is_special 
+              ? $order->item_price 
+              : ($order->delivery_price ?? $order->item_price);
+          @endphp
+          <td>{{ $order->qty }} @ {{ $price }}</td>
+          <td class="text-end">{{ number_format($order->sub_total, 2) }}</td>
+        </tr>
+        @endforeach
       </tbody>
-    </table>
+  </table>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="deleteModalLabel">Delete Product</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          Are you sure you want to delete <strong id="modal-item-name"></strong> from the order?
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <form id="deleteForm" action="{{ url('/delivery/deleteOrder') }}" method="POST">
+            @csrf
+            <input type="hidden" name="order_id" id="modal-order-id">
+            <input type="hidden" name="batch_id" value="{{$batch_id}}" >
+            <button type="submit" class="btn btn-danger">Delete</button>
+          </form>
+        </div>
+      </div>
+    </div>
   </div>
 
+
+  </div>
+
+  <script>
+  // JavaScript for handling the product click and populating the modal
+  document.addEventListener('DOMContentLoaded', () => {
+    const productRows = document.querySelectorAll('.product-row');
+    const modalItemName = document.getElementById('modal-item-name');
+    const modalOrderId = document.getElementById('modal-order-id');
+
+    productRows.forEach(row => {
+      row.addEventListener('click', () => {
+        const itemName = row.getAttribute('data-item-name');
+        const orderId = row.getAttribute('data-order-id');
+
+        // Populate the modal with product details
+        modalItemName.textContent = itemName;
+        modalOrderId.value = orderId;
+
+        // Show the modal
+        const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        deleteModal.show();
+      });
+    });
+  });
+</script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>

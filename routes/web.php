@@ -18,6 +18,7 @@ use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\PriceTagController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\RcController;
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -65,6 +66,21 @@ Route::middleware('auth')->group(function () {
                 Route::post('/markCompleted/{id}', 'markCompleted');
                 Route::post('/toggleLock/{id}', 'toggleLock');
             });
+        });
+    });
+
+    Route::prefix('stocks')->group(function () {
+        Route::controller(\App\Http\Controllers\StockController::class)->group(function() {
+            Route::get('/', 'index');
+            Route::get('/allProducts', 'allProducts');
+            Route::get('/filtered', 'filtered');
+            Route::middleware(['role:super admin, admin'])->group(function () {
+                Route::post('/product/update/{id}', 'update');
+            });           
+            Route::middleware(['role:super admin'])->group(function () {
+                Route::post('/updateCount/{id}', 'updateCount');
+            });
+            
         });
     });
     // Route::get('/customer-create', function () {

@@ -142,6 +142,10 @@
                         @endforelse
                     </tbody>
                 </table>
+                <!-- Pagination Links -->
+                <div class="d-flex justify-content-center">
+                    {{ $products->appends(request()->input())->links() }}
+                </div>
             </div>
         </div>
 

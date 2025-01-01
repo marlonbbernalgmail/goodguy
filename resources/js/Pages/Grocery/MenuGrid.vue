@@ -17,7 +17,7 @@
         <div v-for="(item, index) in menuItems" :key="index" class="grid-item">
 
             <Link 
-                v-if="item.disabled == 'false'"
+                v-if="item.disabled == 'false' && item.is_inertial_link == 'true'"
                 as="button"
                 :href="item.route"
                 class="menu-button"
@@ -26,6 +26,17 @@
                 <i :class="item.icon" class="menu-icon"></i>
                 <span class="menu-text">{{ item.name }}</span>
             </Link>
+
+            <a 
+                v-if="item.disabled == 'false' && item.is_inertial_link == 'false'"
+                :href="item.route"
+                class="menu-button"
+            >
+                <!-- Font Awesome Icon -->
+                <i :class="item.icon" class="menu-icon"></i>
+                <span class="menu-text">{{ item.name }}</span>
+            </a>
+
 
           <button 
             v-if="item.disabled == 'true'"
@@ -62,15 +73,15 @@
         salesCounter: 2500, // Example sales counter value
         profitCounter: 1500, // Example profit counter value
         menuItems: [
-          { name: 'Transact', icon: 'fas fa-cash-register', route: '/grocery/transact_new', disabled: 'false' },
-          { name: 'Stock List', icon: 'fas fa-boxes', route: '/grocery/inventory', disabled: 'false' },
-          { name: 'Kitchen Display', icon: 'fas fa-utensils', route: '#', disabled: 'true' },
-          { name: 'Reports', icon: 'fas fa-chart-line', route: '/grocery/transactions', disabled: 'false' },
-          { name: 'Employee', icon: 'fas fa-user-friends', route: '#', disabled: 'true' },
-          { name: 'Customers', icon: 'fas fa-users', route: '#', disabled: 'true' },
-          { name: 'Settings', icon: 'fas fa-cogs', route: '#', disabled: 'true' },
-          { name: 'Return', icon: 'fas fa-undo', route: '#', disabled: 'true' },
-          { name: 'Logout', icon: 'fas fa-sign-out-alt', route: '#', disabled: 'true' },
+          { name: 'Transact', icon: 'fas fa-cash-register', route: '/grocery/transact_new', disabled: 'false', is_inertial_link: 'true', is_inertial_link: 'true' },
+          { name: 'Stocks', icon: 'fas fa-th', route: '/stocks', disabled: 'false', is_inertial_link: 'false' },
+          { name: 'Kitchen Display', icon: 'fas fa-utensils', route: '#', disabled: 'true', is_inertial_link: 'true' },
+          { name: 'Reports', icon: 'fas fa-chart-line', route: '/grocery/transactions', disabled: 'false', is_inertial_link: 'true' },
+          { name: 'Employee', icon: 'fas fa-user-friends', route: '#', disabled: 'true', is_inertial_link: 'true' },
+          { name: 'Customers', icon: 'fas fa-users', route: '#', disabled: 'true', is_inertial_link: 'true' },
+          { name: 'Settings', icon: 'fas fa-cogs', route: '#', disabled: 'true', is_inertial_link: 'true' },
+          { name: 'Return', icon: 'fas fa-undo', route: '#', disabled: 'true', is_inertial_link: 'true' },
+          { name: 'Logout', icon: 'fas fa-sign-out-alt', route: '#', disabled: 'true', is_inertial_link: 'true' },
         ],
       };
     },

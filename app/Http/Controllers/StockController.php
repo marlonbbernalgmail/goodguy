@@ -1,0 +1,170 @@
+<?php
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Getters\ProductSalesLast7Days;
+use App\Getters\ProductStocksByCompany;
+use App\Helpers\ExtractUniqueDates;
+use App\Helpers\CalculateTotalAndAverage;
+use App\Models\EconosaveItemStock;
+use Illuminate\Support\Facades\DB;
+use App\Models\EconosaveItem;
+
+class StockController extends Controller
+{
+
+
+    public function index(){
+
+        return view('stocks.index');
+
+    }
+
+
+    public function allProducts(Request $request)
+    {
+
+        // Base query for fetching products and stock counts
+        $query = EconosaveItem::select(
+            'econosave_items.*',
+            'econosave_item_stocks.count as count',
+            'econosave_item_stocks.category as category',
+            'econosave_item_stocks.company as company'
+        )
+        ->leftJoin('econosave_item_stocks', 'econosave_items.stock_id', '=', 'econosave_item_stocks.id');
+    
+        // Search by item name
+        if ($request->has('search') && $request->search) {
+            $query->where('econosave_items.item_name', 'like', '%' . $request->search . '%');
+        }
+    
+        // Filter by category (if applicable in stocks table)
+        if ($request->has('category') && $request->category) {
+            $query->where('econosave_item_stocks.category', $request->category);
+        }
+    
+        // Paginate results
+        $products = $query->paginate(20);
+    
+        // Fetch sales for the last 7 days separately
+        $last7DaysSales = DB::table('grocery_transaction_items')
+            ->select('barcode', DB::raw('SUM(qty) as total_sales'))
+            ->where('created_at', '>=', now()->subDays(7))
+            ->groupBy('barcode')
+            ->pluck('total_sales', 'barcode');
+    
+        // Attach sales data to each product
+        foreach ($products as $product) {
+            $product->last_7_days_sales = $last7DaysSales[$product->barcode] ?? 0;
+        }
+    
+        // Fetch unique categories dynamically
+        $categories = EconosaveItemStock::select('category')
+            ->distinct()
+            ->orderBy('category', 'asc')
+            ->pluck('category');
+
+
+        // Return the view with search and filter parameters
+        return view('stocks.all', compact('products','categories'))
+            ->with('search', $request->search)
+            ->with('category', $request->category);
+    }
+    
+    public function update(Request $request, $id)
+    {
+
+        $field = $request->input('field');
+        $value = $request->input('value');
+
+        // Restricted fields that only super admins can update
+        $restrictedFields = ['item_price', 'bundle', 'mark_up', 'count', 'barcode'];
+
+        // Check if the user is a super admin
+        $isSuperAdmin = auth()->user()->role === 'super admin'; // Adjust role field if necessary
+
+        // If the field is restricted and the user is not a super admin, return an error
+        if (in_array($field, $restrictedFields) && !$isSuperAdmin) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You do not have permission to update this field.'
+            ], 403);
+        }
+
+        $product = EconosaveItem::with('stocks')->findOrFail($id);
+
+        // Update the product or its stock
+        if (in_array($field, ['item_name', 'short_name', 'mark_up', 'bundle', 'item_price', 'barcode'])) {
+            $product->$field = $value;
+            $product->save();
+        } elseif (in_array($field, ['count', 'category', 'company'])) {
+            if ($product->stocks) {
+                $product->stocks->update([$field => $value]);
+            }
+        }
+
+        return response()->json(['success' => true]);
+    }
+    
+    
+    
+
+    public function filtered(Request $request)
+    {
+        $companies = DB::table('econosave_item_stocks')->distinct()->pluck('company');
+        $categories = DB::table('econosave_item_stocks')->distinct()->pluck('category');
+
+        // Get the company or category from the request
+        $company = $request->input('company');
+        $category = $request->input('category');
+
+        // Fetch products filtered by company or category
+        if ($company) {
+            $products = ProductStocksByCompany::get($company);
+        } elseif ($category) {
+            $products = ProductStocksByCompany::getByCategory($category);
+        } else {
+            // Default case if neither is provided
+            $products = collect([]);
+        }
+
+        // Extract barcodes from the fetched products
+        $barcodes = $products->pluck('barcode')->toArray();
+
+        // Fetch sales for the last 7 days based on the fetched barcodes
+        $sales = ProductSalesLast7Days::get($barcodes);
+
+        // Extract unique dates from sales
+        $dates = ExtractUniqueDates::get($sales);
+
+        // Calculate total and average for sales
+        $totalAndAverage = CalculateTotalAndAverage::get($sales);
+
+        return view('stocks.filtered', [
+            'products' => $products,
+            'sales' => $sales,
+            'dates' => $dates,
+            'company' => $company,
+            'category' => $category,
+            'companies' => $companies,
+            'categories' => $categories,
+            'totalAndAverage' => $totalAndAverage,
+        ]);
+        
+    }
+
+    public function updateCount(Request $request, $id)
+    {
+
+        // Validate the input
+        $request->validate([
+            'count' => 'required|numeric|min:0'
+        ]);
+
+        // Update the stock
+        $stock = EconosaveItemStock::findOrFail($id);
+        $stock->update(['count' => $request->input('count')]);
+
+        return response()->json(['success' => true]);
+    }
+}

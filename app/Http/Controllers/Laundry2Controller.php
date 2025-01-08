@@ -1,0 +1,336 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use App\Models\LaundryCustomer;
+use App\Models\LaundryList;
+use App\Models\LaundrySupplies;
+use App\Models\LaundryPayment;
+use Illuminate\Support\Facades\DB;
+use LPrice;
+use Carbon\Carbon;
+
+
+class laundry2Controller extends Controller
+{
+
+    public function index(Request $request)
+    {
+        return view('laundry.index');
+    }
+
+    public function reports(Request $request)
+    {
+        return view('laundry.reports');
+    }
+
+    public function reports_dailySales(Request $request)
+    {
+
+        // Query 1: Totals from laundry_lists grouped by batch_date
+        $laundryTotals = LaundryList::selectRaw('
+                batch_date, 
+                SUM(wash) as total_wash, 
+                SUM(dry) as total_dry, 
+                SUM(fold) as total_fold
+            ')
+            ->groupBy('batch_date')
+            ->orderBy('batch_date', 'desc')
+            ->get();
+
+        // Query 2: Totals from laundry_payments grouped by batch_date
+        $paymentTotals = LaundryPayment::selectRaw('
+        batch_date, 
+        SUM(amount) as total_payments
+        ')
+            ->groupBy('batch_date')
+            ->orderBy('batch_date', 'desc')
+            ->get();
+
+        // Combine results by batch_date
+        $totals = $laundryTotals->map(function ($laundry) use ($paymentTotals) {
+            $payment = $paymentTotals->firstWhere('batch_date', $laundry->batch_date);
+
+            return [
+                'batch_date' => $laundry->batch_date,
+                'total_wash' => $laundry->total_wash,
+                'total_dry' => $laundry->total_dry,
+                'total_fold' => $laundry->total_fold,
+                'total_payments' => $payment->total_payments ?? 0, // Default to 0 if no payments
+            ];
+        });
+
+        // Paginate the results (manually for arrays)
+        $currentPage = request()->get('page', 1);
+        $perPage = 10;
+        $paginatedTotals = new \Illuminate\Pagination\LengthAwarePaginator(
+            $totals->slice(($currentPage - 1) * $perPage, $perPage),
+            $totals->count(),
+            $perPage,
+            $currentPage,
+            ['path' => request()->url()]
+        );
+
+        return view('laundry.dailySales', ['totals' => $paginatedTotals]);
+    }
+
+    public function drop(Request $request)
+    {
+
+        // Validate the request
+        $validated = $request->validate([
+            'customer_name' => 'required|string|max:255',
+        ]);
+
+        // Clean the input by trimming spaces and converting to lowercase for comparison
+        $cleanedName = strtolower(trim($validated['customer_name']));
+
+        // Find or create the customer using case-insensitive and space-trimmed matching
+        $customer = LaundryCustomer::whereRaw('LOWER(TRIM(name)) = ?', [$cleanedName])
+            ->first();
+
+        if (!$customer) {
+            // If no customer exists, create a new one
+            $customer = LaundryCustomer::create([
+                'name' => $validated['customer_name'], // Use the exact name as input
+            ]);
+        }
+
+        // Create a new laundry_list entry using the customer ID
+        $laundryList = LaundryList::create([
+            'customer_id' => $customer->id,
+            'batch_date' => now()->format('Ymd'), // Use current date as batch date
+            'wash' => 0, // Default values for a new entry
+            'dry' => 0,
+            'fold' => 0,
+            'detergent' => 0,
+            'fabcon' => 0,
+            'bleach' => 0,
+            'plastic' => 0,
+            'extra_dry' => 0,
+            'total' => 0,
+            'is_picked_up' => 'false',
+            'status' => 'pending',
+            'is_paid' => 'false',
+            'amount_received' => null,
+            'notes' => null,
+        ]);
+
+        // Redirect to the single list page for modification
+        return redirect(url("/laundry/list/{$laundryList->id}"));
+    }
+
+    public function list($id)
+    {
+
+        // Retrieve the laundry list by its ID
+        $laundryList = LaundryList::with('customer')->findOrFail($id);
+
+        if($laundryList->status == 'ready for pick up'){
+            return redirect(url("/laundry/pickup/{$laundryList->id}"));
+        }
+
+        // Pass the data to the view
+        return view('laundry.list', compact('laundryList'));
+    }
+
+    public function updateList(Request $request, $id)
+    {
+        // Validate the incoming request
+        $validated = $request->validate([
+            'wash' => 'sometimes|integer|min:0',
+            'dry' => 'sometimes|integer|min:0',
+            'fold' => 'sometimes|integer|min:0',
+            'detergent' => 'sometimes|integer|min:0',
+            'fabcon' => 'sometimes|integer|min:0',
+            'bleach' => 'sometimes|integer|min:0',
+            'plastic' => 'sometimes|integer|min:0',
+            'extra_dry' => 'sometimes|integer|min:0',
+        ]);
+
+        // Define prices for each item
+        $prices = [
+            'wash' => LPrice::WASH,       // Price per wash
+            'dry' => LPrice::DRY,        // Price per dry
+            'fold' => LPrice::FOLD,       // Price per fold
+            'detergent' => LPrice::DETERGENT,  // Price per detergent
+            'fabcon' => LPrice::FABCON,     // Price per fabcon
+            'bleach' => LPrice::BLEACH,     // Price per bleach
+            'plastic' => LPrice::PLASTIC,    // Price per plastic
+            'extra_dry' => LPrice::EXTRA_DRY  // Price per extra dry
+        ];
+
+
+        // Find the laundry list
+        $laundryList = LaundryList::findOrFail($id);
+
+        // Update the individual fields if present in the request
+        $laundryList->fill($validated);
+
+        // Calculate the total dynamically
+        $total = 0;
+        foreach ($prices as $field => $price) {
+            $total += ($laundryList->{$field} ?? 0) * $price;
+        }
+
+        // Update the total field
+        $laundryList->total = $total;
+
+        // Save the updated laundry list
+        $laundryList->save();
+
+        return response()->json([
+            'message' => 'Laundry list updated successfully!',
+            'total' => $laundryList->total,
+        ]);
+    }
+
+    public function pickups()
+    {
+
+        $forPickUpLists = LaundryList::with('customer')
+            ->where('status', 'ready for pick up')
+            ->paginate(10); // Add pagination
+
+        return view('laundry.pickup', compact('forPickUpLists'));
+    }
+
+    public function pickup($id)
+    {
+
+        $list = LaundryList::with('customer')->findOrFail($id);
+
+        return view('laundry.pick', compact('list'));
+    }
+
+    public function updateStatus(Request $request, $id)
+    {
+        // Fetch the laundry list
+        $laundryList = LaundryList::findOrFail($id);
+    
+        // Validate the payment amount
+        $request->validate([
+            'amount' => 'required|numeric|min:0',
+        ]);
+    
+        $paymentAmount = $request->input('amount');
+
+        // Log the payment into the daily payments table
+        LaundryPayment::create([
+            'list_id' => $id,
+            'amount' => $paymentAmount,
+            'batch_date' => Carbon::now()->format('Ymd'), // YYYYMMDD format
+        ]);    
+    
+        // Update the amount received
+        $laundryList->amount_received += $paymentAmount;
+    
+        // Check if fully paid
+        if ($laundryList->amount_received >= $laundryList->total) {
+            $laundryList->is_paid = 'true';
+            $laundryList->status = 'picked up';
+        } else {
+            $laundryList->is_paid = 'false';
+        }
+    
+        // Save the updates
+        $laundryList->save();
+    
+        // Provide feedback to the user
+        if ($laundryList->is_paid === 'true') {
+            return redirect()->back()->with('success', "Payment received and status updated to 'picked up'!");
+        } else {
+            return redirect()->back()->with('error', 'Bill should be fully paid before pick up!');
+        }
+
+    }
+    
+    public function updateStatusPendingOngoing($id)
+    {
+        // Fetch the laundry list
+        $laundryList = LaundryList::findOrFail($id);
+    
+        // Update status based on the current value
+        if ($laundryList->status === 'pending') {
+            $laundryList->status = 'ongoing';
+        } elseif ($laundryList->status === 'ongoing') {
+            $laundryList->status = 'ready for pick up';
+        } else {
+            return redirect()->back()->with('error', 'Status cannot be updated further!');
+        }
+    
+        // Save the updated status
+        $laundryList->save();
+    
+        // Provide feedback
+        return redirect()->back()->with('success', 'Laundry status updated successfully!');
+    }
+    
+
+
+    public function tasks(Request $request)
+    {
+
+        $counts = LaundryList::selectRaw("
+                    SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_count,
+                    SUM(CASE WHEN status = 'ongoing' THEN 1 ELSE 0 END) as ongoing_count,
+                    SUM(CASE WHEN status = 'ready for pick up' THEN 1 ELSE 0 END) as ready_for_pickup_count
+                ")->first();
+
+        return view('laundry.tasks', compact('counts'));
+    }
+
+    public function pay(Request $request, $id)
+    {
+        // Validate the payment amount
+        $request->validate([
+            'amount' => 'required|numeric|min:1',
+        ]);
+    
+        // Fetch the laundry list
+        $laundryList = LaundryList::findOrFail($id);
+    
+        // Update the payment details
+        $laundryList->amount_received += $request->input('amount'); // Add to existing amount received
+        if ($laundryList->amount_received >= $laundryList->total) {
+            $laundryList->is_paid = 'true'; // Mark as paid if the full amount is received
+        }
+
+        LaundryPayment::create([
+            'list_id' => $id,
+            'amount' => $request->input('amount'),
+            'batch_date' => Carbon::now()->format('Ymd')                
+        ]);
+
+        $laundryList->save();
+    
+        // Redirect with a success message
+        return redirect()->back()->with('success', 'Payment successful!');
+    }
+       
+    public function pending()
+    {
+        $lists = LaundryList::with('customer')
+            ->where('status', 'pending')
+            ->orderBy('created_at', 'asc')
+            ->paginate(10); // Adjust pagination as needed
+
+        $status = 'Pending';
+    
+        return view('laundry.pending', compact('lists', 'status'));
+    }
+
+    public function ongoing()
+    {
+        $lists = LaundryList::with('customer')
+            ->where('status', 'ongoing')
+            ->orderBy('created_at', 'asc')
+            ->paginate(10); // Adjust pagination as needed
+
+        $status = 'Ongoing';
+    
+        return view('laundry.pending', compact('lists', 'status'));
+    }      
+}

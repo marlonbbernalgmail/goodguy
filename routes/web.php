@@ -62,27 +62,14 @@ Route::middleware('auth')->group(function () {
                 Route::post('/deleteBatch/{id}', 'deleteBatch');
             });
             
-            Route::middleware(['role:super admin, admin'])->group(function () {
+            Route::middleware(['role:super admin,admin'])->group(function () {
                 Route::post('/markCompleted/{id}', 'markCompleted');
                 Route::post('/toggleLock/{id}', 'toggleLock');
             });
         });
     });
 
-    Route::prefix('stocks')->group(function () {
-        Route::controller(\App\Http\Controllers\StockController::class)->group(function() {
-            Route::get('/', 'index');
-            Route::get('/allProducts', 'allProducts');
-            Route::get('/filtered', 'filtered');
-            Route::middleware(['role:super admin, admin'])->group(function () {
-                Route::post('/product/update/{id}', 'update');
-            });           
-            Route::middleware(['role:super admin'])->group(function () {
-                Route::post('/updateCount/{id}', 'updateCount');
-            });
-            
-        });
-    });
+
     // Route::get('/customer-create', function () {
     //     return inertia('CustomerCreate');
     // });
@@ -103,33 +90,53 @@ Route::middleware('auth')->group(function () {
     Route::post('/ delivery-delete-order', [BatchController::class, 'delete_order']);
     Route::get('/batch-order-summary', [BatchController::class, 'batch_order_summary']);
 
+    // Route::prefix('laundry')->group(function () {
+    //     Route::controller(LaundryController::class)->group(function() {
+    //         Route::get('/', 'index');
+    //         Route::get('/drop_off', 'drop_off');
+    //         Route::get('/drop_new', 'drop_new');
+    //         Route::post('/new_list', 'new_list');
+    //         Route::get('/drop_ex', 'drop_ex');
+    //         Route::get('/list', 'list')->name('laundry-list');
+    //         Route::get('/list/status', 'list_status');
+    //         Route::post('/create_customer', 'create_customer');
+    //         Route::get('/pick_up', 'pick_up');
+    //         Route::get('/pick_up/by_name', 'pick_up_by_name');
+    //         Route::get('/pick_up/by_date', 'pick_up_by_date');
+    //         Route::post('/update', 'update');
+    //         Route::post('/update_status', 'update_status');
+    //         Route::post('/set_status', 'set_status');
+    //         Route::post('/delete_record', 'delete_record');
+    //         Route::get('/task', 'task');
+    //         Route::get('/task/pending', 'task_pending');
+    //         Route::get('/task/ongoing', 'task_ongoing');
+    //         Route::get('/task/ready_for_pick_up', 'task_ready_for_pick_up');
+    //         Route::get('/supplies', 'supplies');
+    //         Route::post('/supplies/add', 'supplies_add');
+    //         Route::get('/reports', 'reports');
+    //     });
+    // });
+
     Route::prefix('laundry')->group(function () {
-        Route::controller(LaundryController::class)->group(function() {
+        Route::controller(\App\Http\Controllers\laundry2Controller::class)->group(function() {
             Route::get('/', 'index');
-            Route::get('/drop_off', 'drop_off');
-            Route::get('/drop_new', 'drop_new');
-            Route::post('/new_list', 'new_list');
-            Route::get('/drop_ex', 'drop_ex');
-            Route::get('/list', 'list')->name('laundry-list');
-            Route::get('/list/status', 'list_status');
-            Route::post('/create_customer', 'create_customer');
-            Route::get('/pick_up', 'pick_up');
-            Route::get('/pick_up/by_name', 'pick_up_by_name');
-            Route::get('/pick_up/by_date', 'pick_up_by_date');
-            Route::post('/update', 'update');
-            Route::post('/update_status', 'update_status');
-            Route::post('/set_status', 'set_status');
-            Route::post('/delete_record', 'delete_record');
-            Route::get('/task', 'task');
-            Route::get('/task/pending', 'task_pending');
-            Route::get('/task/ongoing', 'task_ongoing');
-            Route::get('/task/ready_for_pick_up', 'task_ready_for_pick_up');
-            Route::get('/supplies', 'supplies');
-            Route::post('/supplies/add', 'supplies_add');
             Route::get('/reports', 'reports');
+            Route::get('/reports/daily-sales', 'reports_dailySales');
+            Route::post('/drop', 'drop');
+            Route::get('/list/{id}', 'list');
+            Route::post('/list/{id}', 'updateList');
+            Route::get('/pickups', 'pickups');
+            Route::get('/pickup/{id}', 'pickup');
+            Route::post('/update-status/{id}', 'updateStatus');
+            Route::get('/tasks', 'tasks');
+            Route::post('/pay/{id}', 'pay');
+            Route::get('/pending', 'pending');
+            Route::get('/ongoing', 'ongoing');
+            Route::post('/update-pending-ongoing/{id}', 'updateStatusPendingOngoing');
         });
     });
 
+    
 
     Route::middleware(['role:admin,super admin'])->group(function () {
 
@@ -237,6 +244,30 @@ Route::middleware('auth')->group(function () {
             });
         });
 
+        Route::prefix('stocks')->group(function () {
+            Route::controller(\App\Http\Controllers\StockController::class)->group(function() {
+                Route::get('/', 'index');
+                Route::get('/allProducts', 'allProducts');
+                Route::get('/filtered', 'filtered');
+                Route::middleware(['role:super admin, admin'])->group(function () {
+                    Route::post('/product/update/{id}', 'update');
+                });           
+                Route::middleware(['role:super admin'])->group(function () {
+                    Route::post('/updateCount/{id}', 'updateCount');
+                });
+            });
+        });
+
+        Route::prefix('finances')->group(function () {
+            Route::controller(\App\Http\Controllers\FinanceController::class)->group(function() {
+                Route::get('/', 'index');
+                Route::get('/deliveries', 'deliveries');
+                Route::post('/deliveries/store', 'deliveries_store');
+                // Route::get('/transaction-details/{id}','getTransactionDetails');
+                // Route::post('/pay-transaction/{id}','markAsPaid');
+                
+            });
+        });
     });
 
 });

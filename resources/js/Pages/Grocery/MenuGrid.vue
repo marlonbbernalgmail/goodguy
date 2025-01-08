@@ -75,7 +75,7 @@
         menuItems: [
           { name: 'Transact', icon: 'fas fa-cash-register', route: '/grocery/transact_new', disabled: 'false', is_inertial_link: 'true', is_inertial_link: 'true' },
           { name: 'Stocks', icon: 'fas fa-th', route: '/stocks', disabled: 'false', is_inertial_link: 'false' },
-          { name: 'Kitchen Display', icon: 'fas fa-utensils', route: '#', disabled: 'true', is_inertial_link: 'true' },
+          { name: 'Finances', icon: 'fas fa-calculator', route: '/finances', disabled: 'false', is_inertial_link: 'false' },
           { name: 'Reports', icon: 'fas fa-chart-line', route: '/grocery/transactions', disabled: 'false', is_inertial_link: 'true' },
           { name: 'Employee', icon: 'fas fa-user-friends', route: '#', disabled: 'true', is_inertial_link: 'true' },
           { name: 'Customers', icon: 'fas fa-users', route: '#', disabled: 'true', is_inertial_link: 'true' },

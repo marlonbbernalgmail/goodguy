@@ -128,7 +128,10 @@ class GroceryController extends Controller
     public function transactions(Request $r)
     {
         return Inertia::render('Grocery/Transactions',[
-            'transactions' => GroceryTransaction::where('batch_date', Carbon::now()->format('Ymd'))->orderBy('id', 'DESC')->simplePaginate(5)
+            'transactions' => GroceryTransaction::whereBetween('batch_date', [
+                Carbon::now()->subDays(5)->format('Ymd'),
+                Carbon::now()->format('Ymd')
+            ])->orderBy('id', 'DESC')->simplePaginate(5)
         ]);
     }
 

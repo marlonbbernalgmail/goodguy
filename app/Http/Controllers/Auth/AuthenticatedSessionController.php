@@ -25,11 +25,24 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
+        // Authenticate the user
         $request->authenticate();
 
+        // Regenerate the session to protect against session fixation
         $request->session()->regenerate();
 
-        return redirect()->intended(RouteServiceProvider::HOME);
+        // Redirect based on permission type
+        $user = $request->user(); // Get the authenticated user
+
+        if ($user->role === 'admin' || $user->role === 'super admin') {
+            return redirect(url('/grocery'));
+        } elseif ($user->role === 'laundry') {
+            return redirect(url('/laundry'));
+        } elseif ($user->role === 'delivery') {
+            return redirect(url('/delivery'));
+        } else {
+            return 'you lost?';
+        }
     }
 
     /**

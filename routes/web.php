@@ -118,7 +118,7 @@ Route::middleware('auth')->group(function () {
     // });
 
     Route::prefix('laundry')->group(function () {
-        Route::controller(\App\Http\Controllers\laundry2Controller::class)->group(function() {
+        Route::controller(\App\Http\Controllers\Laundry2Controller::class)->group(function() {
             Route::get('/', 'index');
             Route::get('/reports', 'reports');
             Route::get('/reports/daily-sales', 'reports_dailySales');

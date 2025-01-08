@@ -4,10 +4,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard UI</title>
+  <title>Responsive Dashboard UI</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
   <style>
+
     body {
       background-color: #f9f9f9;
       font-family: Arial, sans-serif;
@@ -21,7 +22,7 @@
     .dashboard-container {
       max-width: 800px;
       width: 100%;
-      padding: 20px;
+      padding: 20px; /* Default padding for larger screens */
       background-color: #fff;
       border-radius: 15px;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
@@ -34,8 +35,8 @@
       border-radius: 10px;
       padding: 30px 20px;
       text-align: center;
-      text-decoration: none; /* Ensures no underline */
-      display: inline-block; /* Maintains button-like appearance */
+      text-decoration: none;
+      display: inline-block;
       transition: transform 0.2s, box-shadow 0.2s;
     }
 
@@ -45,20 +46,58 @@
     }
 
     .menu-icon {
-      font-size: 50px !important; /* Force larger icon size */
+      font-size: 50px !important;
       margin-bottom: 10px;
     }
 
     .dashboard-button span {
-      font-size: 14px; /* Smaller text */
+      font-size: 14px;
       display: block;
       margin-top: 5px;
       font-weight: 500;
     }
 
     .row {
-      row-gap: 15px;
+      row-gap: 15px; /* Default gap for larger screens */
     }
+
+    @media (max-width: 767px) {
+      .dashboard-container {
+        padding: 16px;
+        margin: 0 25px;
+      }
+
+      .row {
+        row-gap: 7px; /* Reduced gap between buttons */
+      }
+
+      .dashboard-button {
+        padding: 12px 10px; /* Smaller padding for mobile */
+      }
+
+      .menu-icon {
+        font-size: 30px !important; /* Smaller icon size */
+      }
+
+      .dashboard-button span {
+        font-size: 12px; /* Smaller text size */
+        font-weight: bold;
+      }
+
+      .col-4 {
+        flex: 0 0 50%; /* Two buttons per row */
+        max-width: 50%;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .col-4 {
+        flex: 0 0 100%; /* One button per row */
+        max-width: 100%;
+      }
+    }
+
+
   </style>
 </head>
 
@@ -77,7 +116,6 @@
           <span>Filtered Products</span>
         </a>
       </div>
-
       <div class="col-4">
         <a href="{{ url('/reports') }}" class="dashboard-button w-100">
           <i class="fas fa-chart-line menu-icon"></i>
@@ -95,7 +133,7 @@
           <i class="fas fa-home menu-icon"></i>
           <span>Home</span>
         </a>
-      </div>      
+      </div>
     </div>
   </div>
 

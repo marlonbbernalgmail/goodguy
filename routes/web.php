@@ -116,26 +116,26 @@ Route::middleware('auth')->group(function () {
     //         Route::get('/reports', 'reports');
     //     });
     // });
-
-    Route::prefix('laundry')->group(function () {
-        Route::controller(\App\Http\Controllers\Laundry2Controller::class)->group(function() {
-            Route::get('/', 'index');
-            Route::get('/reports', 'reports');
-            Route::get('/reports/daily-sales', 'reports_dailySales');
-            Route::post('/drop', 'drop');
-            Route::get('/list/{id}', 'list');
-            Route::post('/list/{id}', 'updateList');
-            Route::get('/pickups', 'pickups');
-            Route::get('/pickup/{id}', 'pickup');
-            Route::post('/update-status/{id}', 'updateStatus');
-            Route::get('/tasks', 'tasks');
-            Route::post('/pay/{id}', 'pay');
-            Route::get('/pending', 'pending');
-            Route::get('/ongoing', 'ongoing');
-            Route::post('/update-pending-ongoing/{id}', 'updateStatusPendingOngoing');
+    Route::middleware(['role:admin,super admin,laundry'])->group(function () {
+        Route::prefix('laundry')->group(function () {
+            Route::controller(\App\Http\Controllers\Laundry2Controller::class)->group(function() {
+                Route::get('/', 'index');
+                Route::get('/reports', 'reports');
+                Route::get('/reports/daily-sales', 'reports_dailySales');
+                Route::post('/drop', 'drop');
+                Route::get('/list/{id}', 'list');
+                Route::post('/list/{id}', 'updateList');
+                Route::get('/pickups', 'pickups');
+                Route::get('/pickup/{id}', 'pickup');
+                Route::post('/update-status/{id}', 'updateStatus');
+                Route::get('/tasks', 'tasks');
+                Route::post('/pay/{id}', 'pay');
+                Route::get('/pending', 'pending');
+                Route::get('/ongoing', 'ongoing');
+                Route::post('/update-pending-ongoing/{id}', 'updateStatusPendingOngoing');
+            });
         });
     });
-
     
 
     Route::middleware(['role:admin,super admin'])->group(function () {

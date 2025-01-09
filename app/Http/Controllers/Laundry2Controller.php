@@ -371,5 +371,49 @@ class laundry2Controller extends Controller
         return response()->json(['message' => 'List deleted successfully!']);
     }
        
+    public function adminEdits()
+    {
 
+        $lists = LaundryList::with(['customer'])
+            ->withSum('payments', 'amount')
+            ->orderBy('id', 'desc')
+            ->paginate(10); // Add pagination
+
+        return view('laundry.adminEdits', compact('lists'));
+    }
+
+    public function adminEdit($id)
+    {
+        $list = LaundryList::with('customer')->findOrFail($id);
+
+        return view('laundry.adminEdit', compact('list'));
+    }
+
+    public function adminReceived($id)
+    {
+        $payments = LaundryPayment::where('list_id', $id)      
+                    ->get();
+        return view('laundry.adminPaymentEdit', compact('payments'));
+    }  
+    
+    public function adminUpdatePayment(Request $request, $id)
+    {
+        $request->validate([
+            'amount' => 'required|numeric|min:0',
+        ]);
+    
+        $payment = LaundryPayment::findOrFail($id);
+        $payment->amount = $request->input('amount');
+        $payment->save();
+    
+        return response()->json(['success' => true, 'message' => 'Payment updated successfully!']);
+    }  
+    
+    public function adminDeletePayment($id)
+    {
+        $payment = LaundryPayment::findOrFail($id);
+        $payment->delete();
+    
+        return response()->json(['success' => true, 'message' => 'Payment deleted successfully!']);
+    }
 }

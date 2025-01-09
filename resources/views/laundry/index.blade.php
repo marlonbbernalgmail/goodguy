@@ -134,12 +134,14 @@
                     <span>Task</span>
                 </a>
             </div>
-            <div class="col-4">
-                <a href="{{ url('/laundry/admin') }}" class="dashboard-button w-100">
-                    <i class="fas fa-shield-alt menu-icon"></i>
-                    <span>Admin</span>
-                </a>
-            </div>            
+            @if (auth()->user()->role === 'super admin')
+                <div class="col-4">
+                    <a href="{{ url('/laundry/admin') }}" class="dashboard-button w-100">
+                        <i class="fas fa-shield-alt menu-icon"></i>
+                        <span>Admin</span>
+                    </a>
+                </div>
+            @endif
         </div>
     </div>
 

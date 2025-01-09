@@ -17,5 +17,17 @@ class LaundryPayment extends Model
     {
         return $this->belongsTo(LaundryList::class, 'list_id');
     }
+
+    public function customer()
+    {
+        return $this->hasOneThrough(
+            LaundryCustomer::class,
+            LaundryList::class,
+            'id',           // Foreign key on LaundryList (local key on LaundryList)
+            'id',           // Foreign key on LaundryCustomer
+            'list_id',      // Local key on LaundryPayment
+            'customer_id'   // Local key on LaundryList
+        );
+    }    
     
 }

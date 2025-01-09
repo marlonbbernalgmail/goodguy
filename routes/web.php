@@ -133,6 +133,12 @@ Route::middleware('auth')->group(function () {
                 Route::get('/pending', 'pending');
                 Route::get('/ongoing', 'ongoing');
                 Route::post('/update-pending-ongoing/{id}', 'updateStatusPendingOngoing');
+                Route::middleware(['role:admin,super admin,laundry'])->group(function () {
+                    Route::get('/admin', 'admin');
+                    Route::get('/admin/tags', 'admin_tags');
+                    Route::post('/admin/tag/{id}', 'adminTagList');
+                    Route::delete('/admin/delete/{id}', 'adminDeleteList');
+                });
             });
         });
     });

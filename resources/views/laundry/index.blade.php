@@ -134,6 +134,12 @@
                     <span>Task</span>
                 </a>
             </div>
+            <div class="col-4">
+                <a href="{{ url('/laundry/admin') }}" class="dashboard-button w-100">
+                    <i class="fas fa-shield-alt menu-icon"></i>
+                    <span>Admin</span>
+                </a>
+            </div>            
         </div>
     </div>
 

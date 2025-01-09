@@ -332,5 +332,44 @@ class laundry2Controller extends Controller
         $status = 'Ongoing';
     
         return view('laundry.pending', compact('lists', 'status'));
-    }      
+    }
+    
+    public function admin(Request $request){
+
+        return view('laundry.admin');
+
+    }
+
+    public function admin_tags()
+    {
+
+        $forPickUpLists = LaundryList::with('customer')
+            ->where('status', 'ready for pick up')
+            ->paginate(10); // Add pagination
+
+        return view('laundry.admin_tags', compact('forPickUpLists'));
+    }
+
+    public function adminTagList(Request $request, $id)
+    {
+        $request->validate([
+            'tag' => 'required|in:void,inhouse',
+        ]);
+    
+        $laundryList = LaundryList::findOrFail($id);
+        $laundryList->status = $request->input('tag');
+        $laundryList->save();
+    
+        return response()->json(['message' => "List tagged as '{$request->input('tag')}' successfully!"]);
+    }
+    
+    public function adminDeleteList($id)
+    {
+        $laundryList = LaundryList::findOrFail($id);
+        $laundryList->delete();
+    
+        return response()->json(['message' => 'List deleted successfully!']);
+    }
+       
+
 }

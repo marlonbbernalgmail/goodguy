@@ -140,6 +140,12 @@
                     <span>Daily Sales</span>
                 </a>
             </div>
+            <div class="col-4">
+                <a href="{{ url('/laundry/reports/taskDoneToday') }}" class="dashboard-button w-100">
+                    <i class="fas fa-clipboard-check menu-icon"></i>
+                    <span>Tasks Done Today</span>
+                </a>
+            </div>
         </div>
     </div>
 

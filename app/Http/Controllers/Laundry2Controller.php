@@ -407,7 +407,7 @@ class laundry2Controller extends Controller
         $payment->save();
     
         return response()->json(['success' => true, 'message' => 'Payment updated successfully!']);
-    }  
+    }
     
     public function adminDeletePayment($id)
     {
@@ -416,4 +416,24 @@ class laundry2Controller extends Controller
     
         return response()->json(['success' => true, 'message' => 'Payment deleted successfully!']);
     }
+
+    public function taskDoneToday(){
+
+
+        // Fetch tasks for today and include customer name
+        $tasks = LaundryList::with('customer')
+                            ->whereDate('task_done_at', Carbon::today())
+                            ->get(['task_done_at', 'wash', 'dry', 'fold', 'customer_id']);
+
+        // Calculate totals
+        $totals = [
+            'wash' => $tasks->sum('wash'),
+            'dry' => $tasks->sum('dry'),
+            'fold' => $tasks->sum('fold'),
+        ];
+    
+        return view('laundry.taskDoneToday', compact('tasks', 'totals'));
+
+    }
+
 }

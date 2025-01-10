@@ -436,4 +436,30 @@ class laundry2Controller extends Controller
 
     }
 
+    public function adminDelete($id){
+
+        $laundryList = LaundryList::findOrFail($id);
+
+        // Optionally handle related records, e.g., payments
+        $laundryList->payments()->delete(); // Assuming there's a `payments` relationship
+    
+        $laundryList->delete();
+    
+        return redirect()->back()->with('success', 'Record deleted successfully.');
+
+    }
+
+    public function tasksDoneDaily()
+    {
+        $tasks = LaundryList::selectRaw('DATE(task_done_at) as task_date, SUM(wash) as total_wash, SUM(dry) as total_dry, SUM(fold) as total_fold')
+            ->whereNotNull('task_done_at') // Ensure task_done_at is not null
+            ->groupBy('task_date')
+            ->orderBy('task_date', 'desc')
+            ->paginate(10); // Paginate results with 10 records per page
+    
+        return view('laundry.taskDoneDaily', compact('tasks'));
+    }
+    
+
+
 }

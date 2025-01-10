@@ -104,13 +104,15 @@
                         <th>Received</th>
                         <th>Paid</th>
                         <th>Status</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($lists as $list)
                         <tr>
                             <td>
-                                <a href="{{ url('/laundry/admin/adminEdit/' . $list->id) }}" class="text-decoration-none">
+                                <a href="{{ url('/laundry/admin/adminEdit/' . $list->id) }}"
+                                    class="text-decoration-none">
                                     {{ $list->customer->name }}
                                 </a>
                             </td>
@@ -118,20 +120,32 @@
                             <td>{{ peso_format($list->total, 2) }}</td>
                             <td>
                                 @if ($list->payments_sum_amount > 0)
-                                    <a href="{{ url('/laundry/admin/received/' . $list->id) }}" class="text-decoration-none">
+                                    <a href="{{ url('/laundry/admin/received/' . $list->id) }}"
+                                        class="text-decoration-none">
                                         {{ $list->payments_sum_amount }}
                                     </a>
                                 @else
                                     {{ $list->payments_sum_amount }}
                                 @endif
                             </td>
-                            
                             <td>{{ $list->is_paid == 'true' ? 'Yes' : 'No' }}</td>
                             <td>{{ $list->status }}</td>
+                            <td>
+                                <!-- Delete Button -->
+                                <form action="{{ url('/laundry/admin/adminDelete/' . $list->id) }}" method="POST"
+                                    style="display: inline-block;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Are you sure you want to delete this record?');">
+                                        Delete
+                                    </button>
+                                </form>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="2">No records available</td>
+                            <td colspan="7">No records available</td>
                         </tr>
                     @endforelse
                 </tbody>

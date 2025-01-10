@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Responsive Dashboard UI</title>
+    <title>Reports</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -144,6 +144,12 @@
                 <a href="{{ url('/laundry/reports/taskDoneToday') }}" class="dashboard-button w-100">
                     <i class="fas fa-clipboard-check menu-icon"></i>
                     <span>Tasks Done Today</span>
+                </a>
+            </div>
+            <div class="col-4">
+                <a href="{{ url('/laundry/reports/taskDoneDaily') }}" class="dashboard-button w-100">
+                    <i class="fas fa-calendar-check menu-icon"></i>
+                    <span>Tasks Done Daily</span>
                 </a>
             </div>
         </div>

@@ -122,6 +122,8 @@ Route::middleware('auth')->group(function () {
                 Route::get('/', 'index');
                 Route::get('/reports', 'reports');
                 Route::get('/reports/daily-sales', 'reports_dailySales');
+                Route::get('/reports/taskDoneToday', 'taskDoneToday');
+                
                 Route::post('/drop', 'drop');
                 Route::get('/list/{id}', 'list');
                 Route::post('/list/{id}', 'updateList');

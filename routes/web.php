@@ -123,6 +123,7 @@ Route::middleware('auth')->group(function () {
                 Route::get('/reports', 'reports');
                 Route::get('/reports/daily-sales', 'reports_dailySales');
                 Route::get('/reports/taskDoneToday', 'taskDoneToday');
+                Route::get('/reports/taskDoneDaily', 'tasksDoneDaily');
                 
                 Route::post('/drop', 'drop');
                 Route::get('/list/{id}', 'list');
@@ -135,11 +136,12 @@ Route::middleware('auth')->group(function () {
                 Route::get('/pending', 'pending');
                 Route::get('/ongoing', 'ongoing');
                 Route::post('/update-pending-ongoing/{id}', 'updateStatusPendingOngoing');
-                Route::middleware(['role:admin,super admin'])->group(function () {
+                Route::middleware(['role:super admin'])->group(function () {
                     Route::prefix('admin')->group(function () {
                         Route::get('/', 'admin');
                         Route::get('/tags', 'admin_tags');
                         Route::get('/adminEdits', 'adminEdits');
+                        Route::delete('/adminDelete/{id}', 'adminDelete');
                         Route::get('/adminEdit/{id}', 'adminEdit');
                         Route::post('/tag/{id}', 'adminTagList');
                         Route::delete('/delete/{id}', 'adminDeleteList');

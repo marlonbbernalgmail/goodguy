@@ -92,7 +92,7 @@
             <!-- Back Button -->
             <a href="{{ url()->previous() }}" class="home-icon position-absolute" style="left: 70px;">
                 <i class="fas fa-arrow-left"></i>
-            </a>            
+            </a>
 
             <h2 class="text-center mt-5">For Pick Up</h2>
             <table class="table table-bordered table-hover text-center">
@@ -101,6 +101,7 @@
                         <th>Name</th>
                         <th>Total</th>
                         <th>Paid</th>
+                        <th>Days</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -109,6 +110,9 @@
                             <td>{{ $list->customer->name }}</td>
                             <td>{{ peso_format($list->total, 2) }}</td>
                             <td>{{ $list->is_paid == 'true' ? 'Yes' : 'No' }}</td>
+                            <td>
+                                {{$list->created_at->diffInDays()}}
+                            </td>
                         </tr>
                     @empty
                         <tr>

@@ -96,7 +96,7 @@
                     <tr>
                         <th>Name</th>
                         <th>W/D/F</th>
-                        <th>Since</th>
+                        <th>Days</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -104,7 +104,7 @@
                         <tr onclick="window.location='{{ url('/laundry/list/' . $list->id) }}'">
                             <td>{{ $list->customer->name }}</td>
                             <td>{{ $list->wash }} / {{ $list->dry }} / {{ $list->fold }}</td>
-                            <td>{{ $list->created_at->diffForHumans() }}</td>
+                            <td>{{$list->created_at->diffInDays()}}</td>
                         </tr>
                     @empty
                         <tr>

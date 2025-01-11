@@ -41,4 +41,10 @@ class Employee extends Model
     // public function transactions() {
     //     return $this->hasMany(Transaction::class);
     // }
+
+    // Define the relationship to CashAdvance
+    public function cashAdvances()
+    {
+        return $this->hasMany(CashAdvance::class);
+    }    
 }

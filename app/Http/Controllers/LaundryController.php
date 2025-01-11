@@ -269,4 +269,8 @@ class LaundryController extends Controller
         LaundryList::where('id',$r->id)->delete();
     }
 
+    public function salesByDate($date){
+
+    }
+
 }

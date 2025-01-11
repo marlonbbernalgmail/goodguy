@@ -101,15 +101,18 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($totals as $total)
-                        <tr>
-                            <td>{{ $total['batch_date'] }}</td>
-                            <td>{{ $total['total_payments'] ?? 0 }}</td> <!-- Default to 0 if null -->
-                            <td>{{ $total['total_wash'] }}</td>
-                            <td>{{ $total['total_dry'] }}</td>
-                            <td>{{ $total['total_fold'] }}</td>
-                        </tr>
-                    @endforeach
+                    <tbody>
+                        @foreach ($totals as $total)
+                            <tr onclick="window.location='{{ url('laundry/reports/salesByDate/' . $total['batch_date']) }}'" style="cursor: pointer;">
+                                <td>{{ $total['batch_date'] }}</td>
+                                <td>{{ $total['total_payments'] ?? 0 }}</td> <!-- Default to 0 if null -->
+                                <td>{{ $total['total_wash'] }}</td>
+                                <td>{{ $total['total_dry'] }}</td>
+                                <td>{{ $total['total_fold'] }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                    
                 </tbody>
             </table>
             <div class="d-flex justify-content-center">

@@ -417,6 +417,15 @@ class laundry2Controller extends Controller
         return response()->json(['success' => true, 'message' => 'Payment deleted successfully!']);
     }
 
+    public function adminDeletePayment2($id)
+    {
+        $payment = LaundryPayment::findOrFail($id);
+        $payment->delete();
+    
+        return redirect()->back()->with('success', 'Payment deleted successfully!');
+
+    }
+
     public function taskDoneToday(){
 
 
@@ -460,6 +469,21 @@ class laundry2Controller extends Controller
         return view('laundry.taskDoneDaily', compact('tasks'));
     }
     
+    public function salesByDate($date){
+
+        // Fetch payment details for the given batch date
+        $payments = LaundryPayment::where('batch_date', $date)
+            ->with('laundryList.customer') // Include related laundry list and customer details
+            ->get();
+
+        // Calculate the total payments received
+        $totalPayments = $payments->sum('amount');
+
+        $date = Carbon::createFromFormat('Ymd', $date)->format('F j, Y');
+
+        return view('laundry.salesByDate', compact('payments', 'totalPayments', 'date'));
+
+    }
 
 
 }

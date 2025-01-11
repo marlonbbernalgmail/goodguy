@@ -122,6 +122,7 @@ Route::middleware('auth')->group(function () {
                 Route::get('/', 'index');
                 Route::get('/reports', 'reports');
                 Route::get('/reports/daily-sales', 'reports_dailySales');
+                Route::get('/reports/salesByDate/{date}', 'salesByDate');
                 Route::get('/reports/taskDoneToday', 'taskDoneToday');
                 Route::get('/reports/taskDoneDaily', 'tasksDoneDaily');
                 
@@ -148,12 +149,25 @@ Route::middleware('auth')->group(function () {
                         Route::get('/received/{id}', 'adminReceived');
                         Route::post('/payment/update/{id}', 'adminUpdatePayment');
                         Route::delete('/payment/delete/{id}', 'adminDeletePayment');
+                        Route::delete('/payment/delete2/{id}', 'adminDeletePayment2');
                     });
                 });
             });
         });
     });
     
+    Route::middleware(['role:admin,super admin'])->group(function () {
+        Route::prefix('employee')->group(function () {
+            Route::controller(\App\Http\Controllers\EmployeeController::class)->group(function() {
+                Route::get('/', 'index');
+                Route::get('/create', 'createEmployee');
+                Route::post('/store', 'storeEmployee');
+                Route::middleware(['role:super admin'])->group(function () {
+                    Route::get('/delete/{id}', 'deleteEmployee');
+                });
+            });
+        });
+    });
 
     Route::middleware(['role:admin,super admin'])->group(function () {
 

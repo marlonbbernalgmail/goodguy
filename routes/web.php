@@ -166,7 +166,7 @@ Route::middleware('auth')->group(function () {
                 Route::get('/cash-advance/{id}', 'showCashAdvanceForm');
                 Route::post('/cash-advance/store/{id}', 'storeCashAdvance');
                 Route::get('/grocery-transactions/{id}', 'viewGroceryTransactions');
-
+                Route::get('/salary-details/{id}', 'salaryDetails');
                 Route::middleware(['role:super admin'])->group(function () {
                     Route::post('/grocery-transactions/mark-all-paid/{id}', 'markAllPaid');
                     Route::post('/cash-advance/mark-all-paid/{id}', 'markAllCashAdvancesPaid');
@@ -174,7 +174,7 @@ Route::middleware('auth')->group(function () {
                     Route::get('/edit/{id}', 'editEmployee');
                     Route::post('/update/{id}', 'updateEmployee');
                     Route::post('/release-salary/{id}', 'releaseSalary');
-                    Route::get('/salary-details/{id}', 'salaryDetails');
+
                 });
             });
             Route::controller(\App\Http\Controllers\Employee\AttendanceController::class)->group(function () {

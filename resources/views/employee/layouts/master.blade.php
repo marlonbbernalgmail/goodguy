@@ -27,6 +27,9 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url('/employee') }}">Employee List</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url('/employee/attendance') }}">Attendance</a> <!-- New attendance link -->
+                    </li>
                 </ul>
             </div>
         </div>

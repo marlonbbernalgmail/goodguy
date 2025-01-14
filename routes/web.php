@@ -158,7 +158,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware(['role:admin,super admin'])->group(function () {
         Route::prefix('employee')->group(function () {
-            Route::controller(\App\Http\Controllers\EmployeeController::class)->group(function () {
+            Route::controller(\App\Http\Controllers\Employee\EmployeeController::class)->group(function () {
                 Route::get('/', 'index');
                 Route::get('/create', 'createEmployee');
                 Route::post('/store', 'storeEmployee');
@@ -173,6 +173,14 @@ Route::middleware('auth')->group(function () {
                     Route::get('/delete/{id}', 'deleteEmployee');
                     Route::get('/edit/{id}', 'editEmployee');
                     Route::post('/update/{id}', 'updateEmployee');
+                    Route::post('/release-salary/{id}', 'releaseSalary');
+                    Route::get('/salary-details/{id}', 'salaryDetails');
+                });
+            });
+            Route::controller(\App\Http\Controllers\Employee\AttendanceController::class)->group(function () {
+                Route::prefix('attendance')->group(function () {
+                    Route::get('/', 'index');
+                    Route::post('/store', 'store');
                 });
             });
         });

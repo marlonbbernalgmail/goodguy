@@ -25,6 +25,8 @@ class Employee extends Model
         'sss_rate',
         'philhealth_rate',
         'pagibig_rate',
+        'daily_salary',  // Add daily_salary
+        'salary_type',    // Add salary_type
         'status',
     ];
 

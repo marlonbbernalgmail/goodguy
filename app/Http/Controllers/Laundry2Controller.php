@@ -28,7 +28,6 @@ class laundry2Controller extends Controller
 
     public function reports_dailySales(Request $request)
     {
-
         // Query 1: Totals from laundry_lists grouped by batch_date
         $laundryTotals = LaundryList::selectRaw('
                 batch_date, 
@@ -38,30 +37,37 @@ class laundry2Controller extends Controller
             ')
             ->groupBy('batch_date')
             ->orderBy('batch_date', 'desc')
-            ->get();
-
+            ->get()
+            ->keyBy('batch_date'); // Key by batch_date for easier lookup
+    
         // Query 2: Totals from laundry_payments grouped by batch_date
         $paymentTotals = LaundryPayment::selectRaw('
-        batch_date, 
-        SUM(amount) as total_payments
-        ')
+                batch_date, 
+                SUM(amount) as total_payments
+            ')
             ->groupBy('batch_date')
             ->orderBy('batch_date', 'desc')
-            ->get();
-
-        // Combine results by batch_date
-        $totals = $laundryTotals->map(function ($laundry) use ($paymentTotals) {
-            $payment = $paymentTotals->firstWhere('batch_date', $laundry->batch_date);
-
+            ->get()
+            ->keyBy('batch_date'); // Key by batch_date for easier lookup
+    
+        // Combine unique batch_dates from both datasets
+        $allBatchDates = $laundryTotals->keys()->merge($paymentTotals->keys())->unique()->sortDesc();
+    
+        // Map over the combined batch_dates to calculate totals
+        $totals = $allBatchDates->map(function ($batchDate) use ($laundryTotals, $paymentTotals) {
+            $laundry = $laundryTotals->get($batchDate);
+            $payment = $paymentTotals->get($batchDate);
+    
             return [
-                'batch_date' => $laundry->batch_date,
-                'total_wash' => $laundry->total_wash,
-                'total_dry' => $laundry->total_dry,
-                'total_fold' => $laundry->total_fold,
-                'total_payments' => $payment->total_payments ?? 0, // Default to 0 if no payments
+                'batch_date' => $batchDate,
+                'total_wash' => $laundry->total_wash ?? 0,
+                'total_dry' => $laundry->total_dry ?? 0,
+                'total_fold' => $laundry->total_fold ?? 0,
+                'total_list_amount' => $laundry->total_list_amount ?? 0,
+                'total_payments' => $payment->total_payments ?? 0,
             ];
         });
-
+    
         // Paginate the results (manually for arrays)
         $currentPage = request()->get('page', 1);
         $perPage = 10;
@@ -72,7 +78,7 @@ class laundry2Controller extends Controller
             $currentPage,
             ['path' => request()->url()]
         );
-
+    
         return view('laundry.dailySales', ['totals' => $paginatedTotals]);
     }
 
@@ -207,14 +213,15 @@ class laundry2Controller extends Controller
 
     public function updateStatus(Request $request, $id)
     {
+
         // Fetch the laundry list
         $laundryList = LaundryList::findOrFail($id);
     
         // Validate the payment amount
         $request->validate([
-            'amount' => 'required|numeric|min:0',
+            'amount' => 'numeric|min:0',
         ]);
-    
+        pre($request->all());
         $paymentAmount = $request->input('amount');
 
         // Log the payment into the daily payments table
@@ -226,8 +233,7 @@ class laundry2Controller extends Controller
     
         // Update the amount received
         $laundryList->amount_received += $paymentAmount;
-    
-        // Check if fully paid
+        // Check  if fully paid
         if ($laundryList->amount_received >= $laundryList->total) {
             $laundryList->is_paid = 'true';
             $laundryList->status = 'picked up';

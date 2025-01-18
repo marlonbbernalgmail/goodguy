@@ -221,7 +221,7 @@ class laundry2Controller extends Controller
         $request->validate([
             'amount' => 'numeric|min:0',
         ]);
-        pre($request->all());
+
         $paymentAmount = $request->input('amount');
 
         // Log the payment into the daily payments table

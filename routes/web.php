@@ -341,6 +341,9 @@ Route::middleware('auth')->group(function () {
                     Route::post('/details/{financeId}/storeByCode', 'storeByCode');
                     Route::delete('/details/{financeId}/delete/{detailId}', 'deleteDeliveryDetail');
                     Route::get('/update-stocks/{financeId}', 'updateStocks');
+                    Route::post('/details/bulk-upload', 'bulkUpload');
+                    Route::post('/details/bulk-save', 'bulkSave');
+                    
                 });
             });
         });

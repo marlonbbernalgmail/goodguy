@@ -74,11 +74,43 @@
                 <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addByCodeModal">Add by Code</button>
             </div>
 
+            <div class="text-end mb-3">
+                <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#bulkUploadModal">Bulk Upload</button>
+            </div>            
+
             <!-- Back to Deliveries Button -->
             <div class="text-end mt-3">
                 <a href="{{ url('finances/deliveries') }}" class="btn btn-secondary">Back to Deliveries</a>
             </div>
 
+        </div>
+    </div>
+
+    <!-- Bulk Upload Modal -->
+    <div class="modal fade" id="bulkUploadModal" tabindex="-1" aria-labelledby="bulkUploadModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="POST" action="{{ url('finances/deliveries/details/bulk-upload') }}" enctype="multipart/form-data">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="bulkUploadModalLabel">Bulk Upload CSV</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <!-- File Input for CSV -->
+                        <div class="mb-3">
+                            <label for="csv_file" class="form-label">Select CSV File</label>
+                            <input type="file" id="csv_file" name="csv_file" class="form-control" required accept=".csv">
+                            <input type="hidden" name="supplier_id" value="{{$finance->supplier_id}}">
+                            <input type="hidden" name="finance_id" value="{{$finance->id}}">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Upload</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 

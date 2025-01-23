@@ -14,4 +14,12 @@ class Finance extends Model
     {
         return $this->belongsTo(Supplier::class, 'supplier_id');
     }
+
+    /**
+     * Get the delivery details for the finance entry.
+     */
+    public function deliveryDetails()
+    {
+        return $this->hasMany(DeliveryDetail::class, 'finance_id');
+    }
 }

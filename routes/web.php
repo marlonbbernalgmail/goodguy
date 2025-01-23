@@ -184,6 +184,21 @@ Route::middleware('auth')->group(function () {
                 });
             });
         });
+        Route::prefix('suppliers')->group(function () {
+            Route::controller(\App\Http\Controllers\Supplier\SupplierController::class)->group(function () {
+                Route::get('/', 'index');
+                Route::post('/store', 'store');
+                Route::delete('/delete/{id}', 'destroy');
+                Route::post('/edit/{id}', 'update');
+                
+            });
+            Route::controller(\App\Http\Controllers\Supplier\ProductController::class)->group(function () {
+                Route::get('/{id}/products', 'index');
+                Route::post('/products/store', 'store');
+                Route::post('/products/bulk-upload', 'bulkUpload');
+                Route::put('/products/{id}/edit', 'update');
+            });
+        });
     });
 
     Route::middleware(['role:admin,super admin'])->group(function () {
@@ -306,15 +321,34 @@ Route::middleware('auth')->group(function () {
         });
 
         Route::prefix('finances')->group(function () {
-            Route::controller(\App\Http\Controllers\FinanceController::class)->group(function () {
+            Route::controller(\App\Http\Controllers\Finance\FinanceController::class)->group(function () {
                 Route::get('/', 'index');
-                Route::get('/deliveries', 'deliveries');
-                Route::post('/deliveries/store', 'deliveries_store');
-                // Route::get('/transaction-details/{id}','getTransactionDetails');
-                // Route::post('/pay-transaction/{id}','markAsPaid');
+            });
 
+            Route::controller(\App\Http\Controllers\Finance\ProductController::class)->group(function () {
+                Route::prefix('products')->group(function () {
+                    Route::get('/add/{supplierId}', 'create');
+                    Route::post('/store', 'store');
+                });
+            });
+
+            Route::controller(\App\Http\Controllers\Finance\DeliveryController::class)->group(function () {
+                Route::prefix('deliveries')->group(function () {
+                    Route::get('/', 'index');
+                    Route::post('/store', 'storeDelivery');
+                    Route::get('/details/{id}', 'showDetails');
+                    Route::post('/details/{financeId}/store', 'storeDeliveryDetail');
+                    Route::post('/details/{financeId}/storeByCode', 'storeByCode');
+                    Route::delete('/details/{financeId}/delete/{detailId}', 'deleteDeliveryDetail');
+                    Route::get('/update-stocks/{financeId}', 'updateStocks');
+                });
             });
         });
+
+        Route::get('/counting-game', function () {
+            return view('counting-game');
+        });
+
     });
 });
 

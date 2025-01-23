@@ -1,11 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>All Products</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<!-- resources/views/finances/deliveries.blade.php -->
+@extends('finances.master')
+
+@section('title', 'Deliveries')
+
+@section('styles')
     <style>
         body {
             background-color: #f8f9fa; /* Light background */
@@ -18,32 +16,19 @@
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
         .table th, .table td {
-            text-align: left; /* Default alignment */
+            text-align: left;
         }
         .table .text-end {
             text-align: right;
         }
         .table-bordered th, .table-bordered td {
-            border: 2px solid #dee2e6 !important; /* Enhanced border */
+            border: 2px solid #dee2e6 !important;
         }
         .table-bordered th {
-            background-color: #f1f1f1; /* Light background for header */
-        }
-        .editable {
-            cursor: pointer;
-        }
-        .editable-input {
-            width: 100%;
-            border: none;
-            background: transparent;
-            text-align: inherit;
-        }
-        .editable-input:focus {
-            outline: none;
-            background-color: #e9ecef;
+            background-color: #f1f1f1;
         }
         .btn-custom {
-            background-color: #6c63ff; /* Light purple */
+            background-color: #6c63ff;
             color: white;
             border: none;
             font-weight: bold;
@@ -58,63 +43,50 @@
             margin-bottom: 20px;
         }
     </style>
-</head>
-<body>
-    <div class="container mt-5">
+@endsection
+
+@section('content')
+    <div class="mt-5">
         <!-- Back to Home Button -->
-        <div style="position: absolute; top: 20px; right: 20px;">
+        <div style="position: absolute; top: 20px; right: 80px;">
             <a href="{{ url('/finances') }}" class="btn btn-light">
-                <i class="fas fa-calculator"></i> Finances
+                <i class="fas fa-calculator fa-2x"></i>
+            </a>
+        </div>
+        <div style="position: absolute; top: 20px; right: 20px;">
+            <a href="{{ url('/grocery') }}" class="btn btn-light">
+                <i class="fas fa-home fa-2x"></i>
             </a>
         </div>
 
         <!-- Page Title -->
         <div class="section-title">
-            <h1>Products</h1>
+            <h1>Deliveries</h1>
         </div>
 
-
-        <!-- Search and Filter Form -->
-        <form method="GET" action="" class="mb-3">
-            <div class="row">
-                <!-- Search Input -->
-                <div class="col-md-6">
-                    <input type="text" name="search" class="form-control" 
-                           placeholder="Search products..." >
-                </div>
-
-                <!-- Category Dropdown -->
-                <div class="col-md-4">
-                    <select name="category" class="form-control">
-                        <option value="">All Categories</option>
-
-                    </select>
-                </div>
-
-                <!-- Submit Button -->
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-primary w-100">Search</button>
-                </div>
+        @if (session('info'))
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                {{ session('info') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
-        </form>
-
-        @if (session('success'))
+        @elseif (session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 {{ session('success') }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         @endif
 
-        <!-- Stocks Table -->
+        <!-- Deliveries Table -->
         <div class="card p-4 mb-4">
             <div class="table-responsive">
-                <!-- Products Table -->
                 <table class="table table-bordered">
                     <thead>
                         <tr>
-                            <th class="text-end barcode-column">Date</th>
+                            <th class="text-end">Date</th>
                             <th class="text-start">Supplier</th>
-                            <th>Amount</th>
+                            <th>Amount From Invoice</th>
+                            <th>Total Input Amount</th>
+                            <th>Actions</th> <!-- New column for Details button -->
                         </tr>
                     </thead>
                     <tbody>
@@ -123,14 +95,27 @@
                                 <td class="text-end">{{ $finance->batch_date }}</td>
                                 <td class="text-start">{{ $finance->supplier->name }}</td>
                                 <td>{{ peso_format($finance->amount, 2) }}</td>
+                                <td>{{ peso_format($finance->total_amount, 2) }}</td>
+                                <td>
+                                    <!-- "Details" Button -->
+                                    <a href="{{ url('/finances/deliveries/details/' . $finance->id) }}" class="btn btn-info btn-sm">Details</a>
+                                    @if ($finance->stocks_updated)
+                                        <!-- Label if stocks are already updated -->
+                                        <label class="badge bg-success">Stock Updated</label>
+                                    @else
+                                        <!-- Button if stocks are not updated yet -->
+                                        <a href="{{ url('/finances/deliveries/update-stocks/'. $finance->id) }}" class="btn btn-primary btn-sm">Update Stocks</a>
+                                    @endif
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="3" class="text-center">No deliveries found.</td>
+                                <td colspan="4" class="text-center">No deliveries found.</td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
+
                 <!-- Pagination Links -->
                 <div class="d-flex justify-content-center">
                     {{ $finances->links() }}
@@ -149,7 +134,7 @@
         <div class="modal fade" id="addDeliveriesModal" tabindex="-1" aria-labelledby="addDeliveriesModalLabel" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content">
-                    <form method="POST" action="{{ url('/finances/deliveries/store') }}">
+                    <form method="POST" action="{{ url('finances/deliveries/store') }}">
                         @csrf
                         <div class="modal-header">
                             <h5 class="modal-title" id="addDeliveriesModalLabel">Add New Delivery</h5>
@@ -177,14 +162,13 @@
                             <button type="submit" class="btn btn-primary">Save Delivery</button>
                         </div>
                     </form>
+                    
                 </div>
             </div>
         </div>
-
-
     </div>
+@endsection
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
-
-</body>
-</html>
+@section('scripts')
+    <!-- Additional Scripts -->
+@endsection

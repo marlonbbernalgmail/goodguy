@@ -226,6 +226,92 @@ class DeliveryController extends Controller
         $econosaveItem->save(); // Save the econosave_item with the linked stock
     }
 
-
+    public function bulkUpload(Request $request)
+    {
+        // Validate the uploaded CSV file
+        $request->validate([
+            'csv_file' => 'required|file|mimes:csv,txt|max:2048', // Max size 2MB
+        ]);
+    
+        // Get the supplier_id from the request (pass it via the form if needed)
+        $supplierId = $request->input('supplier_id');
+        $financeId = $request->input('finance_id');
+    
+        // Handle the uploaded file
+        $file = $request->file('csv_file');
+        
+        // Open the CSV file for reading
+        $fileHandle = fopen($file->getRealPath(), 'r');
+    
+        // Create an array to store the item codes, product names, unit prices, and existence status
+        $items = [];
+    
+        // Loop through each row in the CSV file
+        while (($row = fgetcsv($fileHandle)) !== false) {
+            // Assuming CSV column contains 'item_code' in the first column
+            $itemCode = $row[0];  // Item code in the first column
+    
+            // Check if the product exists for the given supplier
+            $product = Product::where('item_code', $itemCode)->where('supplier_id', $supplierId)->first();
+    
+            // Store item code, product name, unit price, and existence status in the array
+            if ($product) {
+                $items[] = [
+                    'item_code' => $itemCode,
+                    'product_name' => $product->product_name,
+                    'unit_price' => $product->unit_price,
+                    'exists' => true,  // Product exists for this supplier
+                ];
+            } else {
+                $items[] = [
+                    'item_code' => $itemCode,
+                    'product_name' => 'Not Found',
+                    'unit_price' => 0,
+                    'exists' => false,  // Product does not exist for this supplier
+                ];
+            }
+        }
+    
+        // Close the CSV file after processing
+        fclose($fileHandle);
+    
+        // Pass the item codes, product names, unit prices, and existence status to the view
+        return view('finances.bulk-upload', compact('items', 'supplierId', 'financeId'));
+    }
+    
+    public function bulkSave(Request $request)
+    {
+        // Validate the quantities
+        $request->validate([
+            'quantities' => 'required|array',             // Ensure that the 'quantities' field is an array
+            'quantities.*' => 'required|numeric|min:1',    // Ensure that each quantity is numeric, greater than or equal to 1
+        ]);
+    
+        // Loop through each item code and quantity
+        foreach ($request->quantities as $index => $quantity) {
+            $itemCode = $request->item_codes[$index];
+    
+            // Find the product by item_code (barcode)
+            $product = Product::where('item_code', $itemCode)->where('supplier_id', $request->supplier_id)->first();
+    
+            if ($product) {
+                // Create a new delivery detail
+                DeliveryDetail::create([
+                    'finance_id' => $request->input('finance_id'), // Make sure you pass finance_id if needed
+                    'product_id' => $product->id,
+                    'quantity' => $quantity,
+                    'unit_price' => $product->unit_price,  // Use unit price from the product
+                    'amount' => $quantity * $product->unit_price,  // Calculate the total amount
+                ]);
+            }
+        }
+    
+        // Redirect back with a success message /finances/deliveries/details/4
+        return redirect(url('finances/deliveries/details/'. $request->input('finance_id')))
+                ->with('success', 'Quantities save successfully!');
+                
+    }
+    
+    
 
 }

@@ -48,8 +48,7 @@ class DeliveryController extends Controller
             'supplier_id' => $request->supplier_id,
         ]);
     
-        return redirect()->route('finances.delivery-details', $finance->id)
-                         ->with('success', 'Delivery added successfully!');
+        return redirect(url('finances/deliveries/details/'. $finance->id)) ->with('success', 'Delivery added successfully!');
     }
 
     public function showDetails($id)

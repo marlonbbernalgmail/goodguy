@@ -309,9 +309,50 @@ class DeliveryController extends Controller
         // Redirect back with a success message /finances/deliveries/details/4
         return redirect(url('finances/deliveries/details/'. $request->input('finance_id')))
                 ->with('success', 'Quantities save successfully!');
-                
+
     }
     
+    public function selectProducts($financeId)
+    {
+
+        $finance = Finance::findOrFail($financeId);
+        
+        $products = Product::where('supplier_id', $finance->supplier_id)->get();
+    
+        return view('finances.select-products', compact('products', 'financeId'));
+    }
+    
+    public function addSelectedProducts(Request $request)
+    {
+ 
+        $request->validate([
+            'product_ids' => 'required|array',
+            'quantities' => 'required|array',
+            'quantities.*' => 'required|numeric|min:1',
+        ]);
+    
+        // Loop through each selected product and quantity
+        foreach ($request->product_ids as $index => $productId) {
+            $product = Product::findOrFail($productId);
+            $quantity = $request->quantities[$index];
+    
+            // Calculate the total amount for the product
+            $amount = $product->unit_price * $quantity;
+    
+            // Create a new delivery detail for each selected product
+            DeliveryDetail::create([
+                'finance_id' => $request->input('finance_id'),
+                'product_id' => $product->id,
+                'quantity' => $quantity,
+                'unit_price' => $product->unit_price,
+                'amount' => $amount,
+            ]);
+        }
+    
+        // Redirect back to the delivery details page with the updated data
+        return redirect()->to('finances/deliveries/details/'.$request->input('finance_id'))
+            ->with('success', 'Selected products added to delivery details!');
+    }
     
 
 }

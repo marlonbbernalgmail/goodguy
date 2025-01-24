@@ -20,6 +20,11 @@
         <h1 class="scoreboard-total">₱{{ grand_total }}</h1>
     </div>
 
+    <div class="floating-item-counter">
+        <h3>Items Count</h3>
+        <h1 class="counter-total">{{ total_items }}</h1>
+    </div> 
+
     <div class="receipt-container">
 
         <!-- Floating Buttons -->
@@ -212,6 +217,13 @@
         </div>
     </dialog>
 </div>
+
+<div class="status-bar">
+    <span class="status-text">Last Product: <strong>{{ lastProduct?.item_name || 'None' }}</strong></span>
+    <span class="status-text">Price: <strong>₱{{ lastProduct?.item_price?.toFixed(2) || '0.00' }}</strong></span>
+    <span class="status-text">Qty: <strong>{{ lastProduct?.qty || '0' }}</strong></span>
+</div>
+
   </template>
 
 <script setup>
@@ -232,6 +244,15 @@
         });
         return count.toFixed(2);
     });
+
+    const total_items = computed(() => {
+        let itemCount = 0;
+        props.orders.forEach((order) => {
+            itemCount += order.qty;
+        });
+        return itemCount;
+    });
+
 </script>
 
   <script>
@@ -248,6 +269,7 @@
         },
         data() {
             return {
+                lastProduct: null,
                 bcode: "",
                 change: 0,
                 received_amount: "",
@@ -259,6 +281,7 @@
                 searchResult: {}
             };
         },
+
         methods: {
             submitBcode: function () {
 
@@ -284,6 +307,8 @@
                     let data = result[0];
                     data.transaction_id = this.id;
                     data.qty = qty;
+                    this.lastProduct = data;
+                    console.log(this.lastProduct);
                     const form = useForm(data);                
                     form.post('/grocery/transact_add', {
                         preserveScroll: true,
@@ -706,18 +731,18 @@
 }
 
 .floating-scoreboard {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  background-color: #8A8FCC;
-  color: white;
-  padding: 15px 25px; /* Increased padding */
-  border-radius: 12px; /* Slightly larger border radius */
-  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.2); /* More pronounced shadow */
-  text-align: center;
-  z-index: 1000;
-  font-family: "Arial", sans-serif;
-  transform: scale(1.25); /* Scaled up by 25% */
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background-color: #8A8FCC;
+    color: white;
+    padding: 15px 25px;
+    border-radius: 12px;
+    box-shadow: 0 6px 10px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    z-index: 1000;
+    font-family: "Arial", sans-serif;
+    transform: scale(1.25);
 }
 
 .floating-scoreboard h3 {
@@ -726,11 +751,11 @@
   font-weight: normal;
 }
 
-.scoreboard-total {
+/* .scoreboard-total {
   margin: 10px 0 0;
-  font-size: 30px; /* Increased font size */
+  font-size: 30px; 
   font-weight: bold;
-}
+} */
 
 .floating-buttons {
   position: absolute;
@@ -759,6 +784,117 @@
 .floating-button:hover {
     color: #0056b3; /* Darker icon color on hover */
     transform: scale(1.1); /* Slightly enlarge on hover */
+}
+
+.floating-scoreboard {
+    position: fixed;
+    top: 30px;
+    right: 30px;
+    background-color: #8A8FCC;
+    color: white;
+    padding: 15px 25px;
+    border-radius: 5px;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    z-index: 1000;
+    font-family: "Arial", sans-serif;
+    transform: scale(1.25);
+}
+
+.floating-item-counter {
+    position: fixed;
+    top: calc(160px + 80px + 15px); /* Adjusted spacing: 20px from top + height of scoreboard (80px) + gap (15px) */
+    right: 38px;
+    background-color: #8A8FCC;
+    color: white;
+    padding: 15px 25px;
+    border-radius: 5px;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    z-index: 1000;
+    font-family: "Arial", sans-serif;
+    transform: scale(1.23);
+}
+
+.floating-scoreboard h3,
+.floating-item-counter h3 {
+    margin: 0;
+    font-size: 40px;
+    font-weight: bold;
+}
+
+.scoreboard-total,
+.counter-total {
+    margin: 10px 0 0;
+    font-size: 50px;
+    font-weight: bold;
+}
+
+.modal-box {
+    padding: 20px;
+    background-color: #f8f9fa; /* Soft background color */
+    border-radius: 12px; /* Smooth rounded corners */
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2); /* Enhanced shadow */
+    text-align: center;
+}
+
+.modal-box ul {
+    padding: 0;
+    margin: 0;
+    list-style: none; /* Remove bullets */
+    max-height: 300px; /* Limit height for scrolling */
+    overflow-y: auto; /* Enable scrolling if needed */
+}
+
+.modal-box ul li {
+    padding: 10px 15px;
+    margin: 5px 0;
+    background-color: #e9ecef; /* Light gray for list items */
+    border: 1px solid #dee2e6; /* Border for separation */
+    border-radius: 8px; /* Rounded corners */
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    font-size: 16px;
+    font-weight: 500;
+    text-align: center;
+    color: #495057; /* Neutral text color */
+}
+
+.modal-box ul li:hover {
+    background-color: #ced4da; /* Darker gray on hover */
+    transform: scale(1.05); /* Slightly enlarge on hover */
+    color: #212529; /* Darker text color */
+}
+
+.modal-box ul li:active {
+    background-color: #adb5bd; /* Even darker gray when active */
+    transform: scale(1); /* Reset scale */
+}
+
+.status-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: #8a8fcc;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+}
+
+.status-text {
+    margin: 0 10px;
+}
+
+.status-text strong {
+    font-weight: bold;
+    color: #ffec99; /* Highlighted text color */
 }
 
 

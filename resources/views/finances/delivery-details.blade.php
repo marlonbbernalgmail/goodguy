@@ -69,17 +69,11 @@
                 <div class="col-md-6"><strong>{{ number_format($totalFromFinance, 2) }}</strong></div>
             </div>
 
-            <!-- Add Item by Code Modal -->
-            <div class="text-end mb-3">
-                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addByCodeModal">Add by Code</button>
-            </div>
-
-            <div class="text-end mb-3">
+            <!-- Action Buttons Grouped at the Bottom Right -->
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#addByCodeModal">Add by Code</button>
                 <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#bulkUploadModal">Bulk Upload</button>
-            </div>            
-
-            <!-- Back to Deliveries Button -->
-            <div class="text-end mt-3">
+                <a href="{{ url('finances/deliveries/details/select-products/'.$finance->id) }}" class="btn btn-info">Select Products</a>
                 <a href="{{ url('finances/deliveries') }}" class="btn btn-secondary">Back to Deliveries</a>
             </div>
 

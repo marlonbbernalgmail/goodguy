@@ -343,7 +343,8 @@ Route::middleware('auth')->group(function () {
                     Route::get('/update-stocks/{financeId}', 'updateStocks');
                     Route::post('/details/bulk-upload', 'bulkUpload');
                     Route::post('/details/bulk-save', 'bulkSave');
-                    
+                    Route::get('/details/select-products/{financeId}', 'selectProducts');
+                    Route::post('/details/add-selected-products', 'addSelectedProducts');
                 });
             });
         });

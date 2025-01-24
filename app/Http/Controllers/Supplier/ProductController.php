@@ -65,22 +65,33 @@ class ProductController extends Controller
     
         $validUnits = ['case', 'pc', 'sub_case']; // Define valid values for the unit column
     
+        $supplierId = $request->input('supplier_id');
         $products = [];
+        $existingProducts = Product::where('supplier_id', $supplierId)
+            ->pluck('item_code') // Get all existing item codes for the supplier
+            ->toArray();
+    
         foreach ($rows as $row) {
             $row = array_combine($header, $row);
     
             // Validate and sanitize relevant columns
             $unit = strtolower(trim($row['unit'] ?? 'pc')); // Default to 'pc' if empty
             $unit = in_array($unit, $validUnits) ? $unit : 'pc'; // Ensure it's a valid unit
+            $itemCode = $row['item code'] ?? null;
+    
+            // Skip if the product already exists
+            if (in_array($itemCode, $existingProducts)) {
+                continue;
+            }
     
             $products[] = [
-                'item_code' => $row['item code'] ?? null,
+                'item_code' => $itemCode,
                 'product_name' => $row['product name'] ?? null,
                 'unit' => $unit,
                 'unit_price' => $row['unit price'] ?: 0, // Default to 0 if empty
                 'qty_per_unit' => $row['qty_per_unit'] ?: 1, // Default to 1 if empty
                 'barcode' => $row['barcode'] ?? null, // Optional barcode column
-                'supplier_id' => $request->input('supplier_id'), // Supplier ID from the request
+                'supplier_id' => $supplierId, // Supplier ID from the request
             ];
         }
     
@@ -92,9 +103,9 @@ class ProductController extends Controller
         // Insert valid products into the database
         Product::insert($products);
     
-        return redirect()->back()->with('success', count($products) . ' products imported successfully!');
+        return redirect()->back()->with('success', count($products) . ' products imported successfully, excluding duplicates.');
     }
-       
+           
 
     public function update(Request $request, $id)
     {

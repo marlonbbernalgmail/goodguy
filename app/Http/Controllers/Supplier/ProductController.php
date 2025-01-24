@@ -63,15 +63,20 @@ class ProductController extends Controller
             'barcode' => 'barcode',
         ];
     
+        $validUnits = ['case', 'pc', 'sub_case']; // Define valid values for the unit column
+    
         $products = [];
         foreach ($rows as $row) {
             $row = array_combine($header, $row);
     
-            // Map and validate relevant columns
+            // Validate and sanitize relevant columns
+            $unit = strtolower(trim($row['unit'] ?? 'pc')); // Default to 'pc' if empty
+            $unit = in_array($unit, $validUnits) ? $unit : 'pc'; // Ensure it's a valid unit
+    
             $products[] = [
                 'item_code' => $row['item code'] ?? null,
                 'product_name' => $row['product name'] ?? null,
-                'unit' => $row['unit'] ?: 'pc', // Default to 'pc' if empty
+                'unit' => $unit,
                 'unit_price' => $row['unit price'] ?: 0, // Default to 0 if empty
                 'qty_per_unit' => $row['qty_per_unit'] ?: 1, // Default to 1 if empty
                 'barcode' => $row['barcode'] ?? null, // Optional barcode column
@@ -89,6 +94,7 @@ class ProductController extends Controller
     
         return redirect()->back()->with('success', count($products) . ' products imported successfully!');
     }
+       
 
     public function update(Request $request, $id)
     {

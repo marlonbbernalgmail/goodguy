@@ -73,16 +73,20 @@ class StockController extends Controller
     
     public function update(Request $request, $id)
     {
-
-        $field = $request->input('field');
-        $value = $request->input('value');
-
+        $validatedData = $request->validate([
+            'field' => 'required|string',
+            'value' => 'required',
+        ]);
+    
+        $field = $validatedData['field'];
+        $value = $validatedData['value'];
+    
         // Restricted fields that only super admins can update
         $restrictedFields = ['item_price', 'bundle', 'mark_up', 'count', 'barcode'];
-
+    
         // Check if the user is a super admin
         $isSuperAdmin = auth()->user()->role === 'super admin'; // Adjust role field if necessary
-
+    
         // If the field is restricted and the user is not a super admin, return an error
         if (in_array($field, $restrictedFields) && !$isSuperAdmin) {
             return response()->json([
@@ -90,25 +94,30 @@ class StockController extends Controller
                 'message' => 'You do not have permission to update this field.'
             ], 403);
         }
-
-        $product = EconosaveItem::with('stocks')->findOrFail($id);
-
-        // Update the product or its stock
-        if (in_array($field, ['item_name', 'short_name', 'mark_up', 'bundle', 'item_price', 'barcode'])) {
+    
+        $product = EconosaveItem::with('stock')->findOrFail($id);
+    
+        // Check if the field exists in the EconosaveItem model
+        if (array_key_exists($field, $product->getAttributes())) {
             $product->$field = $value;
             $product->save();
-        } elseif (in_array($field, ['count', 'category', 'company'])) {
-            if ($product->stocks) {
-                $product->stocks->update([$field => $value]);
-            }
+        } 
+        // Check if the field exists in the stocks relation
+        elseif ($product->stock && array_key_exists($field, $product->stock->getAttributes())) {
+            $product->stock->update([$field => $value]);
+        } 
+        else {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid field provided.'
+            ], 400);
         }
-
+    
         return response()->json(['success' => true]);
     }
     
     
     
-
     public function filtered(Request $request)
     {
         $companies = DB::table('econosave_item_stocks')->distinct()->pluck('company');

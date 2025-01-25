@@ -158,84 +158,77 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const table = document.querySelector('.table');
+document.addEventListener('DOMContentLoaded', function () {
+    const table = document.querySelector('.table');
 
-            table.addEventListener('click', function (event) {
-                const cell = event.target;
-                if (cell.classList.contains('editable')) {
-                    const currentValue = cell.textContent.trim();
-                    const field = cell.dataset.field;
-                    const id = cell.dataset.id;
+    table.addEventListener('click', function (event) {
+        const cell = event.target;
 
-                    // Create an input field
-                    const input = document.createElement('input');
-                    input.type = 'text';
-                    input.value = currentValue;
-                    input.className = 'editable-input';
-                    input.dataset.field = field;
-                    input.dataset.id = id;
+        if (cell.classList.contains('editable')) {
+            const currentValue = cell.textContent.trim(); // Get the original value
+            const field = cell.dataset.field; // Field name
+            const id = cell.dataset.id; // Product ID
 
-                    // Replace cell content with input
-                    cell.innerHTML = '';
-                    cell.appendChild(input);
-                    input.focus();
+            // Create an input field
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = currentValue; // Pre-fill input with current value
+            input.className = 'editable-input';
+            input.dataset.field = field;
+            input.dataset.id = id;
 
-                    // Enhanced cell editing with Save/Cancel buttons
-                    input.addEventListener('blur', function () {
-                        const newValue = input.value.trim();
-                        if (newValue !== currentValue) {
-                            // Show Save/Cancel buttons
-                            const saveButton = document.createElement('button');
-                            const cancelButton = document.createElement('button');
-                            saveButton.textContent = 'Save';
-                            cancelButton.textContent = 'Cancel';
+            // Replace cell content with input
+            cell.innerHTML = '';
+            cell.appendChild(input);
+            input.focus();
 
-                            saveButton.addEventListener('click', function () {
-                                cell.textContent = newValue;
+            // Handle input blur (restore original value if not saved)
+            input.addEventListener('blur', function () {
+                const newValue = input.value.trim();
 
-                                fetch(`/stocks/product/update/${id}`, {
-                                    method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json',
-                                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                                    },
-                                    body: JSON.stringify({
-                                        field: field,
-                                        value: newValue
-                                    })
-                                })
-                                .then(response => {
-                                    if (!response.ok) {
-                                        throw new Error(`HTTP error! status: ${response.status}`);
-                                    }
-                                    return response.json();
-                                })
-                                .then(data => {
-                                    if (!data.success) {
-                                        alert('Failed to save changes.');
-                                        cell.textContent = currentValue; // Revert on failure
-                                    }
-                                })
-                                .catch(error => {
-                                    console.error('Fetch error:', error);
-                                    alert('An error occurred while saving changes.');
-                                    cell.textContent = currentValue; // Revert on error
-                                });
-
-                            });
-
-                            cancelButton.addEventListener('click', function () {
-                                cell.textContent = currentValue;
-                            });
-
-                            cell.append(saveButton, cancelButton);
-                        }
-                    });
-
+                // Check if the value has changed
+                if (newValue === currentValue) {
+                    cell.textContent = currentValue; // Restore original value
+                } else {
+                    // Attempt to save the new value
+                    fetch(`/stocks/product/update/${id}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                        },
+                        body: JSON.stringify({
+                            field: field,
+                            value: newValue
+                        })
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                cell.textContent = newValue; // Save success: update the cell
+                            } else {
+                                alert('Failed to save changes.');
+                                cell.textContent = currentValue; // Save failed: restore original value
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                            alert('An error occurred.');
+                            cell.textContent = currentValue; // On error, restore original value
+                        });
                 }
             });
-        });
+
+            // Handle Enter key to save the changes
+            input.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') {
+                    input.blur(); // Trigger blur event to save changes
+                }
+            });
+        }
+    });
+});
+
     </script>
 </body>
 </html>

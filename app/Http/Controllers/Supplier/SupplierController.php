@@ -22,8 +22,8 @@ class SupplierController extends Controller
         $request->validate([
             'supplier_code' => 'required|string|max:255|unique:suppliers,supplier_code',
             'name' => 'required|string|max:255',
-            'email' => 'nullable|email|unique:suppliers,email',
-            'phone' => 'nullable|string|max:20|unique:suppliers,phone',
+            'email' => 'nullable|email',
+            'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string',
         ]);
     

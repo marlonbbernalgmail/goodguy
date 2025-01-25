@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>All Products</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
@@ -180,36 +181,58 @@
                     cell.appendChild(input);
                     input.focus();
 
-                    // Handle input blur (save or cancel)
+                    // Enhanced cell editing with Save/Cancel buttons
                     input.addEventListener('blur', function () {
                         const newValue = input.value.trim();
-                        cell.textContent = newValue;
+                        if (newValue !== currentValue) {
+                            // Show Save/Cancel buttons
+                            const saveButton = document.createElement('button');
+                            const cancelButton = document.createElement('button');
+                            saveButton.textContent = 'Save';
+                            cancelButton.textContent = 'Cancel';
 
-                        // Save the updated value via an API or form submission
-                        fetch(`/stocks/product/update/${id}`, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                            },
-                            body: JSON.stringify({
-                                field: field,
-                                value: newValue
-                            })
-                        })
-                        .then(response => response.json())
-                        .then(data => {
-                            if (!data.success) {
-                                alert('Failed to save changes.');
-                                cell.textContent = currentValue; // Revert on failure
-                            }
-                        })
-                        .catch(error => {
-                            console.error('Error:', error);
-                            alert('An error occurred.');
-                            cell.textContent = currentValue; // Revert on error
-                        });
+                            saveButton.addEventListener('click', function () {
+                                cell.textContent = newValue;
+
+                                fetch(`/stocks/product/update/${id}`, {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                                    },
+                                    body: JSON.stringify({
+                                        field: field,
+                                        value: newValue
+                                    })
+                                })
+                                .then(response => {
+                                    if (!response.ok) {
+                                        throw new Error(`HTTP error! status: ${response.status}`);
+                                    }
+                                    return response.json();
+                                })
+                                .then(data => {
+                                    if (!data.success) {
+                                        alert('Failed to save changes.');
+                                        cell.textContent = currentValue; // Revert on failure
+                                    }
+                                })
+                                .catch(error => {
+                                    console.error('Fetch error:', error);
+                                    alert('An error occurred while saving changes.');
+                                    cell.textContent = currentValue; // Revert on error
+                                });
+
+                            });
+
+                            cancelButton.addEventListener('click', function () {
+                                cell.textContent = currentValue;
+                            });
+
+                            cell.append(saveButton, cancelButton);
+                        }
                     });
+
                 }
             });
         });

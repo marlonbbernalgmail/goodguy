@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\Getters\ProductSalesLast7Days;
 use App\Getters\ProductStocksByCompany;
 use App\Helpers\ExtractUniqueDates;
+use App\Helpers\CalculateTotalAndAverage;
 
 class JtiController extends Controller
 {
@@ -16,7 +17,8 @@ class JtiController extends Controller
             'products' => ProductStocksByCompany::get('jti'),
             'sales' => $sales,
             'dates' => ExtractUniqueDates::get($sales),
-            'company' => 'JTI'
+            'company' => 'JTI',
+            'totalAndAverage' => CalculateTotalAndAverage::get($sales)
         ]);
 
     }

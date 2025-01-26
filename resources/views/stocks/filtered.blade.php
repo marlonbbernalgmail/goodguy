@@ -95,6 +95,7 @@
                             <th>Stock Name</th>
                             <th>Barcode</th>
                             <th>Stocks</th>
+                            <th>Suggested Replenishment</th>
                             <th>Total Sales (Last 7 Days)</th>
                             @foreach($dates as $date)
                                 <th>{{ $date }}</th>
@@ -123,6 +124,15 @@
                                         {{ $product->count ?? 0 }}
                                     @endif
                                 </td>
+                                <td>
+                                    @php
+                                        $averageDailySales = $product->last_7_days_sales / 7;
+                                        $threshold = 3 * $averageDailySales;
+                                    @endphp
+                                    <span style="color: {{ $product->suggested_replenishment < $threshold ? 'red' : 'black' }};">
+                                        {{ round($product->suggested_replenishment, 2) }}
+                                    </span>
+                                </td>
                                 <td>{{ $product->last_7_days_sales }}</td>
                                 @foreach($dates as $date)
                                     <td>
@@ -143,6 +153,9 @@
                             </tr>
                         @endforeach
                     </tbody>
+                    
+                    
+
 
                 </table>
             </div>

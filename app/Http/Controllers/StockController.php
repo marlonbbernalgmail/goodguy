@@ -117,6 +117,72 @@ class StockController extends Controller
     
     
     
+    // public function filtered(Request $request)
+    // {
+    //     $companies = DB::table('econosave_item_stocks')->distinct()->pluck('company');
+    //     $categories = DB::table('econosave_item_stocks')->distinct()->pluck('category');
+    
+    //     $company = $request->input('company');
+    //     $category = $request->input('category');
+    
+    //     // Fetch products filtered by company or category
+    //     $productsQuery = EconosaveItem::select(
+    //         'econosave_items.*',
+    //         'econosave_item_stocks.count as count',
+    //         'econosave_item_stocks.category as category',
+    //         'econosave_item_stocks.company as company'
+    //     )
+    //     ->leftJoin('econosave_item_stocks', 'econosave_items.stock_id', '=', 'econosave_item_stocks.id');
+    
+    //     if ($company) {
+    //         $productsQuery->where('econosave_item_stocks.company', $company);
+    //     }
+    //     if ($category) {
+    //         $productsQuery->where('econosave_item_stocks.category', $category);
+    //     }
+    
+    //     $products = $productsQuery->get();
+    
+    //     // Extract barcodes from the fetched products
+    //     $barcodes = $products->pluck('barcode')->toArray();
+    
+    //     // Use ProductSalesLast7Days to fetch sales
+    //     $sales = ProductSalesLast7Days::get($barcodes);
+    
+    //     // Map sales data to use product names instead of barcodes
+    //     $salesWithNames = [];
+    //     foreach ($products as $product) {
+    //         $productName = $product->item_name;
+    //         $salesWithNames[$productName] = $sales[$product->barcode] ?? [];
+    //     }
+    
+    //     // Calculate total and average using the helper
+    //     $totalAndAverage = CalculateTotalAndAverage::get($salesWithNames);
+    
+    //     // Attach sales data and total sales to each product
+    //     foreach ($products as $product) {
+    //         $product->last_7_days_sales = array_sum($sales[$product->barcode] ?? []);
+    //     }
+    
+    //     // Sort products by total sales in descending order
+    //     $products = $products->sortByDesc('last_7_days_sales');
+    
+    //     // Extract unique dates from sales
+    //     $dates = array_keys($sales ? array_merge(...array_values($sales)) : []);
+    //     rsort($dates);
+    
+    //     return view('stocks.filtered', [
+    //         'products' => $products,
+    //         'sales' => $sales,
+    //         'dates' => $dates,
+    //         'company' => $company,
+    //         'category' => $category,
+    //         'companies' => $companies,
+    //         'categories' => $categories,
+    //         'totalAndAverage' => $totalAndAverage,
+    //     ]);
+    // }
+    
     public function filtered(Request $request)
     {
         $companies = DB::table('econosave_item_stocks')->distinct()->pluck('company');
@@ -159,9 +225,11 @@ class StockController extends Controller
         // Calculate total and average using the helper
         $totalAndAverage = CalculateTotalAndAverage::get($salesWithNames);
     
-        // Attach sales data and total sales to each product
+        // Attach sales data, total sales, and suggested replenishment quantity to each product
         foreach ($products as $product) {
             $product->last_7_days_sales = array_sum($sales[$product->barcode] ?? []);
+            $averageDailySales = $product->last_7_days_sales / 7;
+            $product->suggested_replenishment = max(0, ($averageDailySales * 10) - ($product->count ?? 0));
         }
     
         // Sort products by total sales in descending order
@@ -182,7 +250,6 @@ class StockController extends Controller
             'totalAndAverage' => $totalAndAverage,
         ]);
     }
-    
     
 
     public function updateCount(Request $request, $id)

@@ -89,44 +89,57 @@
         <div class="card p-4 mb-4">
             <div class="table-responsive">
                 <table class="table table-bordered table-striped">
+
                     <thead class="table-dark">
                         <tr>
                             <th>Stock Name</th>
                             <th>Barcode</th>
                             <th>Stocks</th>
+                            <th>Total Sales (Last 7 Days)</th>
                             @foreach($dates as $date)
-                            <th>{{$date}}</th>
+                                <th>{{ $date }}</th>
                             @endforeach
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($products as $product)
-                        <tr>
-                            <td>{{$product->stock_name}}</td>
-                            <td>{{$product->barcode}}</td>
-                            <td>
-                                @if(auth()->user()->role === 'super admin')
-                                    <input 
-                                        type="number" 
-                                        class="form-control" 
-                                        value="{{ $product->count ?? 0 }}" 
-                                        data-stock-id="{{ $product->stock_id }}"
-                                        onchange="updateStock(this)"
-                                    >
-                                @else
-                                    {{ $product->count ?? 0 }}
-                                @endif
-                            </td>
-                            @foreach($dates as $date)
-                                @isset($sales[$product->barcode][$date])
-                                    <td>{{$sales[$product->barcode][$date]}}</td>
-                                @else
-                                    <td>0</td>
-                                @endisset
-                            @endforeach
-                        </tr>
+                            <tr>
+                                <td>{{ $product->item_name }}</td>
+                                <td>{{ $product->barcode }}</td>
+                                <td>
+                                    @if(auth()->user()->role === 'super admin')
+                                        <input 
+                                            type="number" 
+                                            class="form-control" 
+                                            value="{{ $product->count ?? 0 }}" 
+                                            data-stock-id="{{ $product->stock_id }}"
+                                            onchange="updateStock(this)"
+                                        >
+                                    @else
+                                        {{ $product->count ?? 0 }}
+                                    @endif
+                                </td>
+                                <td>{{ $product->last_7_days_sales }}</td>
+                                @foreach($dates as $date)
+                                    <td>
+                                        @php
+                                            $salesValue = $sales[$product->barcode][$date] ?? 0;
+                                            $color = 'red'; // Default color for zero sales
+                                            if ($salesValue > 0 && $salesValue < 6) {
+                                                $color = 'orange'; // For sales less than 6
+                                            } elseif ($salesValue >= 6) {
+                                                $color = 'green'; // For sales 6 and above
+                                            }
+                                        @endphp
+                                        <span style="color: {{ $color }};">
+                                            {{ $salesValue }}
+                                        </span>
+                                    </td>
+                                @endforeach
+                            </tr>
                         @endforeach
                     </tbody>
+
                 </table>
             </div>
         </div>

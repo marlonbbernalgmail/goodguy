@@ -311,6 +311,7 @@ Route::middleware('auth')->group(function () {
                 Route::get('/', 'index');
                 Route::get('/allProducts', 'allProducts');
                 Route::get('/filtered', 'filtered');
+                Route::get('/sales/{id}', 'dailySales');
                 Route::middleware(['role:super admin, admin'])->group(function () {
                     Route::post('/product/update/{id}', 'update');
                 });

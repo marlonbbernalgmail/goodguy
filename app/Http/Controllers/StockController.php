@@ -3,12 +3,11 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Getters\ProductSalesLast7Days;
-use App\Getters\ProductStocksByCompany;
-use App\Helpers\ExtractUniqueDates;
 use App\Helpers\CalculateTotalAndAverage;
 use App\Models\EconosaveItemStock;
 use Illuminate\Support\Facades\DB;
 use App\Models\EconosaveItem;
+use Carbon\Carbon;
 
 class StockController extends Controller
 {
@@ -170,6 +169,7 @@ class StockController extends Controller
     
         // Extract unique dates from sales
         $dates = array_keys($sales ? array_merge(...array_values($sales)) : []);
+        rsort($dates);
     
         return view('stocks.filtered', [
             'products' => $products,
@@ -199,4 +199,35 @@ class StockController extends Controller
 
         return response()->json(['success' => true]);
     }
+
+    public function dailySales($id)
+    {
+        $product = EconosaveItem::findOrFail($id);
+    
+        // Fetch daily sales for the last 100 days
+        $rawSales = DB::table('grocery_transaction_items')
+            ->select(DB::raw('DATE(created_at) as date'), DB::raw('SUM(qty) as total_sales'))
+            ->where('barcode', $product->barcode)
+            ->where('created_at', '>=', now()->subDays(100))
+            ->groupBy(DB::raw('DATE(created_at)'))
+            ->orderBy('date', 'desc') // Fetch latest dates first
+            ->get();
+    
+        // Transform sales data into a calendar-friendly format
+        $salesData = [];
+        foreach ($rawSales as $sales) {
+            $dayOfWeek = Carbon::createFromFormat('Y-m-d', $sales->date)->dayOfWeekIso;
+            $salesData[] = [
+                'dayOfWeek' => $dayOfWeek, // 1 = Monday, 7 = Sunday
+                'total_sales' => $sales->total_sales,
+            ];
+        }
+    
+        return view('stocks.daily_sales', [
+            'product' => $product,
+            'salesData' => $salesData,
+        ]);
+    }
+    
+    
 }

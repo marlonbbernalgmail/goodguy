@@ -104,7 +104,11 @@
                     <tbody>
                         @foreach($products as $product)
                             <tr>
-                                <td>{{ $product->item_name }}</td>
+                                <td>
+                                    <a href="{{ url('/stocks/sales/' . $product->id) }}" class="text-decoration-none">
+                                        {{ $product->item_name }}
+                                    </a>
+                                </td>
                                 <td>{{ $product->barcode }}</td>
                                 <td>
                                     @if(auth()->user()->role === 'super admin')

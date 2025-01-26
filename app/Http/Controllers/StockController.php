@@ -122,33 +122,55 @@ class StockController extends Controller
     {
         $companies = DB::table('econosave_item_stocks')->distinct()->pluck('company');
         $categories = DB::table('econosave_item_stocks')->distinct()->pluck('category');
-
-        // Get the company or category from the request
+    
         $company = $request->input('company');
         $category = $request->input('category');
-
+    
         // Fetch products filtered by company or category
+        $productsQuery = EconosaveItem::select(
+            'econosave_items.*',
+            'econosave_item_stocks.count as count',
+            'econosave_item_stocks.category as category',
+            'econosave_item_stocks.company as company'
+        )
+        ->leftJoin('econosave_item_stocks', 'econosave_items.stock_id', '=', 'econosave_item_stocks.id');
+    
         if ($company) {
-            $products = ProductStocksByCompany::get($company);
-        } elseif ($category) {
-            $products = ProductStocksByCompany::getByCategory($category);
-        } else {
-            // Default case if neither is provided
-            $products = collect([]);
+            $productsQuery->where('econosave_item_stocks.company', $company);
         }
-
+        if ($category) {
+            $productsQuery->where('econosave_item_stocks.category', $category);
+        }
+    
+        $products = $productsQuery->get();
+    
         // Extract barcodes from the fetched products
         $barcodes = $products->pluck('barcode')->toArray();
-
-        // Fetch sales for the last 7 days based on the fetched barcodes
+    
+        // Use ProductSalesLast7Days to fetch sales
         $sales = ProductSalesLast7Days::get($barcodes);
-
+    
+        // Map sales data to use product names instead of barcodes
+        $salesWithNames = [];
+        foreach ($products as $product) {
+            $productName = $product->item_name;
+            $salesWithNames[$productName] = $sales[$product->barcode] ?? [];
+        }
+    
+        // Calculate total and average using the helper
+        $totalAndAverage = CalculateTotalAndAverage::get($salesWithNames);
+    
+        // Attach sales data and total sales to each product
+        foreach ($products as $product) {
+            $product->last_7_days_sales = array_sum($sales[$product->barcode] ?? []);
+        }
+    
+        // Sort products by total sales in descending order
+        $products = $products->sortByDesc('last_7_days_sales');
+    
         // Extract unique dates from sales
-        $dates = ExtractUniqueDates::get($sales);
-
-        // Calculate total and average for sales
-        $totalAndAverage = CalculateTotalAndAverage::get($sales);
-
+        $dates = array_keys($sales ? array_merge(...array_values($sales)) : []);
+    
         return view('stocks.filtered', [
             'products' => $products,
             'sales' => $sales,
@@ -159,8 +181,9 @@ class StockController extends Controller
             'categories' => $categories,
             'totalAndAverage' => $totalAndAverage,
         ]);
-        
     }
+    
+    
 
     public function updateCount(Request $request, $id)
     {

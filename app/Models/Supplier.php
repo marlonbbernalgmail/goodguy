@@ -16,5 +16,9 @@ class Supplier extends Model
         'phone',
         'address',
     ];
-    
+
+    public function econosaveItems()
+    {
+        return $this->hasMany(EconosaveItem::class, 'supplier_id', 'id');
+    }
 }

@@ -51,4 +51,8 @@ class EconosaveItem extends Model
         return $this->belongsTo(EconosaveItemStock::class, 'stock_id');  // Link to EconosaveItemStock via stock_id
     }
 
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class, 'supplier_id', 'id');
+    }
 }

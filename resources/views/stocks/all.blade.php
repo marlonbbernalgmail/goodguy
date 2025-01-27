@@ -88,6 +88,7 @@
                 <div class="col-md-4">
                     <select name="category" class="form-control">
                         <option value="">All Categories</option>
+                        <option value="__empty" {{ request('category') == '__empty' ? 'selected' : '' }}>Empty Category</option>
                         @foreach ($categories as $category)
                             <option value="{{ $category }}" {{ request('category') == $category ? 'selected' : '' }}>
                                 {{ ucfirst($category) }}

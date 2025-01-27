@@ -270,13 +270,47 @@ class DeliveryController extends Controller
         return redirect()->back();
     }
 
-    public function batches(){
+    public function batches()
+    {
+        // Retrieve batches that are not completed and limit to the last 10
+        $batches = Batch::where('is_completed', 'no')
+            ->orderBy('id', 'DESC')
+            ->limit(10)
+            ->get();
+    
+        // Calculate total for each batch and format batch name
+        foreach ($batches as $batch) {
 
-        $batches = Batch::where('is_completed','no')->orderBy('id', 'DESC')->limit(10)->get();
+            $batch->formatted_batch_name = Carbon::createFromFormat('Ymd:His', $batch->name)
+                ->format('F j, Y g:i A'); 
+    
+            $batch->total_amount = DeliveryOrder::whereIn('batch_customer_id', function($query) use ($batch) {
+                    $query->select('id')->from('batch_customers')->where('batch_id', $batch->id);
+                })
+                ->sum('sub_total');
 
+            // Get cage counts for the batch (S: 1, B: 1.5, R: 0, PP: 0)
+            $cageCounts = DeliveryOrder::join('econosave_items', 'econosave_items.id', '=', 'delivery_orders.product_id')
+                ->join('batch_customers', 'batch_customers.id', '=', 'delivery_orders.batch_customer_id')
+                ->where('batch_customers.batch_id', $batch->id)
+                ->select('econosave_items.cage', DB::raw('SUM(delivery_orders.qty) as total_qty'))
+                ->groupBy('econosave_items.cage')
+                ->get()
+                ->pluck('total_qty', 'cage')
+                ->toArray();
+
+            // Ensure all cage types ('S', 'B', 'R', 'PP') are included
+            $batch->cage_summary = [
+                'S' => $cageCounts['s'] ?? 0,
+                'B' => $cageCounts['b'] ?? 0,
+                'R' => $cageCounts['r'] ?? 0,
+                'PP' => $cageCounts['pp'] ?? 0,
+            ];
+        }
+    
         return view('delivery.batches', compact('batches'));
-
     }
+    
 
     public function deleteBatch($id){
 
@@ -394,4 +428,6 @@ class DeliveryController extends Controller
         return redirect()->back();
     }
 
+
+    
 }

@@ -5,7 +5,6 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\BatchController;
 use App\Http\Controllers\DeliveryProductsController;
-use App\Http\Controllers\LaundryController;
 use App\Http\Controllers\GroceryController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\UploadsController;
@@ -29,7 +28,6 @@ use App\Http\Controllers\RcController;
 | be assigned to the "web" middleware group. Make something great!
 |
 */
-
 
 Route::get('/dashboard', function () {
     return view('dashboard');
@@ -90,32 +88,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/ delivery-delete-order', [BatchController::class, 'delete_order']);
     Route::get('/batch-order-summary', [BatchController::class, 'batch_order_summary']);
 
-    // Route::prefix('laundry')->group(function () {
-    //     Route::controller(LaundryController::class)->group(function() {
-    //         Route::get('/', 'index');
-    //         Route::get('/drop_off', 'drop_off');
-    //         Route::get('/drop_new', 'drop_new');
-    //         Route::post('/new_list', 'new_list');
-    //         Route::get('/drop_ex', 'drop_ex');
-    //         Route::get('/list', 'list')->name('laundry-list');
-    //         Route::get('/list/status', 'list_status');
-    //         Route::post('/create_customer', 'create_customer');
-    //         Route::get('/pick_up', 'pick_up');
-    //         Route::get('/pick_up/by_name', 'pick_up_by_name');
-    //         Route::get('/pick_up/by_date', 'pick_up_by_date');
-    //         Route::post('/update', 'update');
-    //         Route::post('/update_status', 'update_status');
-    //         Route::post('/set_status', 'set_status');
-    //         Route::post('/delete_record', 'delete_record');
-    //         Route::get('/task', 'task');
-    //         Route::get('/task/pending', 'task_pending');
-    //         Route::get('/task/ongoing', 'task_ongoing');
-    //         Route::get('/task/ready_for_pick_up', 'task_ready_for_pick_up');
-    //         Route::get('/supplies', 'supplies');
-    //         Route::post('/supplies/add', 'supplies_add');
-    //         Route::get('/reports', 'reports');
-    //     });
-    // });
     Route::middleware(['role:admin,super admin,laundry'])->group(function () {
         Route::prefix('laundry')->group(function () {
             Route::controller(\App\Http\Controllers\Laundry2Controller::class)->group(function () {

@@ -99,7 +99,7 @@ class ProductController extends Controller
         $products = array_filter($products, function ($product) {
             return !empty($product['item_code']) && !empty($product['product_name']);
         });
-    
+
         // Insert valid products into the database
         Product::insert($products);
     

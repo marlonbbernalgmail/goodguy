@@ -67,7 +67,7 @@
                     @endforeach
                 </ul>
             </div>
-
+        
             <!-- Category Dropdown -->
             <div class="dropdown">
                 <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="categoryDropdown" data-bs-toggle="dropdown" aria-expanded="false">
@@ -81,9 +81,45 @@
                     @endforeach
                 </ul>
             </div>
+        
+            <!-- Supplier Dropdown -->
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="supplierDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    Select Supplier
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="supplierDropdown">
+                    <li><a class="dropdown-item" href="?supplier=">All Suppliers</a></li>
+                    @foreach($suppliers as $id => $name)
+                        <li>
+                            <a class="dropdown-item" href="?supplier={{ $id }}" {{ request('supplier') == $id ? 'selected' : '' }}>
+                                {{ $name }}
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
         </div>
-
-
+        
+        <div class="mt-3">
+            <h5>Current Filters:</h5>
+            <ul>
+                @if(request('company'))
+                    <li>Company: <strong>{{ request('company') }}</strong></li>
+                @endif
+        
+                @if(request('category'))
+                    <li>Category: <strong>{{ request('category') }}</strong></li>
+                @endif
+        
+                @if(request('supplier'))
+                    <li>Supplier: <strong>{{ $suppliers[request('supplier')] ?? 'Unknown Supplier' }}</strong></li>
+                @endif
+        
+                @if(!request('company') && !request('category') && !request('supplier'))
+                    <li>No filters applied</li>
+                @endif
+            </ul>
+        </div>
 
         <!-- Stocks Table -->
         <div class="card p-4 mb-4">

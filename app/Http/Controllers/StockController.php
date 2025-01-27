@@ -37,9 +37,12 @@ class StockController extends Controller
             $query->where('econosave_items.item_name', 'like', '%' . $request->search . '%');
         }
     
-        // Filter by category (if applicable in stocks table)
         if ($request->has('category') && $request->category) {
-            $query->where('econosave_item_stocks.category', $request->category);
+            if ($request->category == '__empty') {
+                $query->whereNull('econosave_item_stocks.category'); // Handle empty categories
+            } else {
+                $query->where('econosave_item_stocks.category', $request->category);
+            }
         }
     
         // Paginate results

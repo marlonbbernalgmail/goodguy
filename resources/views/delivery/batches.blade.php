@@ -65,27 +65,56 @@
     <!-- List of Batches -->
     <div class="table-responsive">
       <table class="table table-hover">
-        <thead>
-          <tr>
-            <th>Batch Name</th>
-          </tr>
-        </thead>
         <tbody>
           @forelse ($batches as $batch)
-            <tr class="clickable-row">
+            <tr>
               <td>
                 <a href="{{ url('/delivery/batch?batchId=' . $batch->id) }}" class="d-block text-capitalize">
-                  {{ $batch->name }}
+                  {{ $batch->formatted_batch_name }}
                 </a>
               </td>
+              <td>{{ $batch->total_amount }}</td>
+      
+              @if(auth()->user()->role === 'super admin' || auth()->user()->role === 'admin')
+                <td>
+                  <!-- Display cage count summary for each batch -->
+                  S: {{ $batch->cage_summary['S'] }},
+                  B: {{ $batch->cage_summary['B'] }},
+                  R: {{ $batch->cage_summary['R'] }},
+                  PP: {{ $batch->cage_summary['PP'] }}
+                </td>
+              @endif            
+      
+              @if(auth()->user()->role === 'admin' || auth()->user()->role === 'super admin')
+                <td class="d-flex justify-content-start">
+                  <!-- Only show the delete button if the user is a super admin -->
+                  @if(auth()->user()->role === 'super admin')
+                    <form action="{{ url('/delivery/deleteBatch/' . $batch->id) }}" method="POST" style="display:inline;">
+                      @csrf
+                      @method('POST')
+                      <button type="submit" class="btn btn-danger me-2" onclick="return confirm('Are you sure you want to delete this batch?')">Delete</button>
+                    </form>
+                  @endif
+      
+                  <!-- Mark as Completed button -->
+                  <form action="{{ url('/delivery/markCompleted/' . $batch->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to mark this batch as completed?')">
+                    @csrf
+                    <button type="submit" class="btn btn-success">
+                      <i class="fas fa-check-circle me-2"></i> Mark as Completed
+                    </button>
+                  </form>
+                </td>
+              @endif
             </tr>
           @empty
             <tr>
-              <td class="text-center">No batches found.</td>
+              <td class="text-center" colspan="3">No batches found.</td>
             </tr>
           @endforelse
         </tbody>
       </table>
+      
+      
     </div>
   </div>
 

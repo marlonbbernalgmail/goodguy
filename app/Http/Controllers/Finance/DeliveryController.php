@@ -123,9 +123,9 @@ class DeliveryController extends Controller
 
     public function updateStocks($financeId)
     {
-        // Fetch the finance record and related delivery details
+
         $finance = Finance::findOrFail($financeId);
-        $deliveryDetails = $finance->deliveryDetails; // Get all delivery details related to the finance
+        $deliveryDetails = $finance->deliveryDetails;
 
         if ($finance->stocks_updated) {
             return redirect()->back()->with('info', 'Stocks have already been updated for this delivery.');
@@ -164,30 +164,24 @@ class DeliveryController extends Controller
         return redirect(url('finances/deliveries'))->with('success', 'Stocks updated successfully!');
     }
 
-    /**
-     * Update existing econosave_item and its stock
-     */
+
     private function updateExistingEconosaveItem($econosaveItem, $detail, $product)
     {
-        // Calculate the new unit price: unit_price divided by qty_per_unit, plus 5%
-        $finalUnitPrice = ($detail->unit_price / $product->qty_per_unit) * 1.05;
 
-        // Calculate the difference (markup) between the new price and the original price
-        $markUp = $finalUnitPrice - $detail->unit_price;
-
-        // Update the item_price, mark_up, and bundle in the econosave_items table
-        $econosaveItem->item_price = $finalUnitPrice;
-        $econosaveItem->mark_up = $markUp;
-        $econosaveItem->bundle = 1; // Set bundle to 1
-        $econosaveItem->supplier_id = $product->supplier_id; // Save the supplier_id
-
-        // Save the updated item
+        $detailUnitPrice = $detail->unit_price / $product->qty_per_unit;
+        $finalUnitPrice = $detailUnitPrice * 1.05;
+        $markUp = $finalUnitPrice - $detailUnitPrice;
+        if($econosaveItem->is_price_locked == 'false'){
+            $econosaveItem->item_price = $finalUnitPrice;
+            $econosaveItem->mark_up = $markUp;
+        }
+        $econosaveItem->bundle = 1;
+        $econosaveItem->supplier_id = $product->supplier_id;
+        $econosaveItem->sup_price = $detailUnitPrice;
         $econosaveItem->save();
 
-        // Get the corresponding econosave_item_stock using stock_id
-        $econosaveItemStock = $econosaveItem->stock; // Using the relationship
+        $econosaveItemStock = $econosaveItem->stock;
 
-        // If the econosave_item_stock is found, update the stock count
         if ($econosaveItemStock) {
             $econosaveItemStock->count += $detail->quantity;
             $econosaveItemStock->save();
@@ -201,24 +195,20 @@ class DeliveryController extends Controller
     {
         // Create a new econosave_item
         $econosaveItem = new \App\Models\EconosaveItem();
+        $detailUnitPrice = $detail->unit_price / $product->qty_per_unit;
         $econosaveItem->item_name = $product->product_name;
         $econosaveItem->barcode = $product->barcode;
-        $econosaveItem->item_price = ($detail->unit_price / $product->qty_per_unit) * 1.05; // 5% added to unit_price
-        $econosaveItem->mark_up = $econosaveItem->item_price - $detail->unit_price;
+        $econosaveItem->item_price = $detailUnitPrice * 1.05; // 5% added to unit_price
+        $econosaveItem->mark_up = $econosaveItem->item_price - $detailUnitPrice;
         $econosaveItem->supplier_id = $product->supplier_id; // Set supplier_id
         $econosaveItem->bundle = 1; // Set bundle to 1
         $econosaveItem->save();
 
         // Create a new econosave_item_stock entry
         $econosaveItemStock = new \App\Models\EconosaveItemStock();
-        $econosaveItemStock->supplier_id = $product->supplier_id; // Set supplier_id
-        $econosaveItemStock->count = $detail->quantity; // Set initial stock count from the delivery detail
-        $econosaveItemStock->stock_name = $product->product_name; // You can set this to match the stock name
-        $econosaveItemStock->stock_hi = 0; // Set stock_hi if needed
-        $econosaveItemStock->stock_lo = 0; // Set stock_lo if needed
-        $econosaveItemStock->is_checked = 0; // Set default is_checked if needed
-        $econosaveItemStock->category = $product->category ?? null; // Optionally use product category
-        $econosaveItemStock->company = $product->company ?? null; // Optionally use product company
+        $econosaveItemStock->supplier_id = $product->supplier_id;
+        $econosaveItemStock->count = $detail->quantity;
+        $econosaveItemStock->stock_name = $product->product_name;
         $econosaveItemStock->save();
 
         // Link the newly created stock with the econosave_item

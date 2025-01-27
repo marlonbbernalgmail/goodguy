@@ -45,6 +45,7 @@ class StockController extends Controller
             }
         }
     
+    
         // Paginate results
         $products = $query->paginate(20);
     
@@ -190,6 +191,8 @@ class StockController extends Controller
     {
         $companies = DB::table('econosave_item_stocks')->distinct()->pluck('company');
         $categories = DB::table('econosave_item_stocks')->distinct()->pluck('category');
+        $suppliers = DB::table('suppliers')->pluck('name', 'id'); // Fetch supplier names with their IDs
+
     
         $company = $request->input('company');
         $category = $request->input('category');
@@ -206,9 +209,14 @@ class StockController extends Controller
         if ($company) {
             $productsQuery->where('econosave_item_stocks.company', $company);
         }
+
         if ($category) {
             $productsQuery->where('econosave_item_stocks.category', $category);
         }
+
+        if ($request->has('supplier') && $request->supplier) {
+            $productsQuery->where('econosave_items.supplier_id', $request->supplier);
+        }   
     
         $products = $productsQuery->get();
     
@@ -251,6 +259,7 @@ class StockController extends Controller
             'companies' => $companies,
             'categories' => $categories,
             'totalAndAverage' => $totalAndAverage,
+            'suppliers' => $suppliers,
         ]);
     }
     

@@ -168,14 +168,14 @@ class DeliveryController extends Controller
     private function updateExistingEconosaveItem($econosaveItem, $detail, $product)
     {
 
-        $detailUnitPrice = $detail->unit_price / $product->qty_per_unit;
+        $detailUnitPrice = ($detail->unit_price / $product->qty_per_unit) * $product->bundle;
         $finalUnitPrice = $detailUnitPrice * 1.05;
         $markUp = $finalUnitPrice - $detailUnitPrice;
         if($econosaveItem->is_price_locked == 'false'){
             $econosaveItem->item_price = $finalUnitPrice;
             $econosaveItem->mark_up = $markUp;
         }
-        $econosaveItem->bundle = 1;
+        $econosaveItem->bundle = $product->bundle;
         $econosaveItem->supplier_id = $product->supplier_id;
         $econosaveItem->sup_price = $detailUnitPrice;
         $econosaveItem->save();
@@ -195,13 +195,13 @@ class DeliveryController extends Controller
     {
         // Create a new econosave_item
         $econosaveItem = new \App\Models\EconosaveItem();
-        $detailUnitPrice = $detail->unit_price / $product->qty_per_unit;
+        $detailUnitPrice = ($detail->unit_price / $product->qty_per_unit) * $product->bundle;
         $econosaveItem->item_name = $product->product_name;
         $econosaveItem->barcode = $product->barcode;
         $econosaveItem->item_price = $detailUnitPrice * 1.05; // 5% added to unit_price
         $econosaveItem->mark_up = $econosaveItem->item_price - $detailUnitPrice;
         $econosaveItem->supplier_id = $product->supplier_id; // Set supplier_id
-        $econosaveItem->bundle = 1; // Set bundle to 1
+        $econosaveItem->bundle = $product->bundle; // Set bundle to 1
         $econosaveItem->save();
 
         // Create a new econosave_item_stock entry

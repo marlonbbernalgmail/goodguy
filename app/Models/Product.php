@@ -20,6 +20,7 @@ class Product extends Model
         'barcode',
         'supplier_id',
         'quantity',
+        'bundle'
     ];
 
     /**

@@ -61,6 +61,7 @@ class ProductController extends Controller
             'unit price' => 'unit_price',
             'qty_per_unit' => 'qty_per_unit',
             'barcode' => 'barcode',
+            'bundle' => 'bundle',  // Add 'bundle' column to the relevant columns
         ];
     
         $validUnits = ['case', 'pc', 'sub_case']; // Define valid values for the unit column
@@ -70,6 +71,9 @@ class ProductController extends Controller
         $existingProducts = Product::where('supplier_id', $supplierId)
             ->pluck('item_code') // Get all existing item codes for the supplier
             ->toArray();
+    
+        $duplicates = 0; // Counter for duplicates
+        $errors = []; // To store any errors for the user
     
         foreach ($rows as $row) {
             $row = array_combine($header, $row);
@@ -81,8 +85,17 @@ class ProductController extends Controller
     
             // Skip if the product already exists
             if (in_array($itemCode, $existingProducts)) {
+                $duplicates++;
                 continue;
             }
+    
+            if (empty($itemCode) || empty($row['product name'])) {
+                $errors[] = "Row with item code '$itemCode' has missing required fields.";
+                continue;
+            }
+    
+            // Add the 'bundle' field here, default to 1 if not present
+            $bundle = isset($row['bundle']) ? (float)$row['bundle'] : 1; // Default to 1 if not provided
     
             $products[] = [
                 'item_code' => $itemCode,
@@ -92,6 +105,7 @@ class ProductController extends Controller
                 'qty_per_unit' => $row['qty_per_unit'] ?: 1, // Default to 1 if empty
                 'barcode' => $row['barcode'] ?? null, // Optional barcode column
                 'supplier_id' => $supplierId, // Supplier ID from the request
+                'bundle' => $bundle == 0 ? 1 : $bundle, // Include the 'bundle' column here
             ];
         }
     
@@ -99,14 +113,13 @@ class ProductController extends Controller
         $products = array_filter($products, function ($product) {
             return !empty($product['item_code']) && !empty($product['product_name']);
         });
-
+    
         // Insert valid products into the database
         Product::insert($products);
     
-        return redirect()->back()->with('success', count($products) . ' products imported successfully, excluding duplicates.');
+        return redirect()->back()->with('success', count($products) . ' products imported successfully, excluding ' . $duplicates . ' duplicates.')->withErrors($errors);
     }
-           
-
+    
     public function update(Request $request, $id)
     {
         $request->validate([

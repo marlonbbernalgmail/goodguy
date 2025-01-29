@@ -310,6 +310,7 @@ Route::middleware('auth')->group(function () {
                     Route::get('/', 'index');
                     Route::post('/store', 'storeDelivery');
                     Route::get('/details/{id}', 'showDetails');
+                    Route::post('/details/update', 'update');
                     Route::post('/details/{financeId}/store', 'storeDeliveryDetail');
                     Route::post('/details/{financeId}/storeByCode', 'storeByCode');
                     Route::delete('/details/{financeId}/delete/{detailId}', 'deleteDeliveryDetail');

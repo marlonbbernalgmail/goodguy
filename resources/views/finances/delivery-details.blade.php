@@ -1,4 +1,3 @@
-<!-- resources/views/finances/delivery-details.blade.php -->
 @extends('finances.master')
 
 @section('title', 'Delivery Details')
@@ -6,7 +5,6 @@
 @section('content')
     <div class="mt-5">
         <h1>Delivery Details</h1>
-
 
         <!-- Display delivery details -->
         <div class="card p-4 mb-4">
@@ -20,63 +18,93 @@
                     {{ $errors->first('barcode') }}
                 </div>
             @endif
-            
 
-
-            <!-- Data table for the details -->
-            <table class="table table-bordered">
-                <thead>
-                    <tr>
-                        <th>Item Code</th>
-                        <th>Barcode</th>
-                        <th>Item</th>
-                        <th>Quantity</th>
-                        <th>Unit Price</th>
-                        <th>Total</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($deliveryDetails as $detail)
+            <!-- Make the table scrollable horizontally -->
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
                         <tr>
-                            <td>{{ $detail->product->item_code}}</td>
-                            <td>{{ $detail->product->barcode}}</td>
-                            <td>{{ $detail->product->product_name }}</td>
-                            <td>{{ $detail->quantity }}</td>
-                            <td>{{ number_format($detail->unit_price, 2) }}</td>
-                            <td>{{ number_format($detail->amount, 2) }}</td>
-                            <td>
-                                <!-- Delete Button with confirmation -->
-                                <form method="POST" action="{{ url('finances/deliveries/details/'.$finance->id.'/delete/'.$detail->id) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this delivery detail?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                                </form>
-                            </td>                        
+                            <th>Item</th>
+                            <th>Srp</th>
+                            <th>Unit Price</th>
+                            <th>Bundle</th>
+                            <th>Item Code</th>
+                            <th>Barcode</th>
+                            <th>Qty</th>
+                            <th>Qty Per Unit</th>
+                            <th>Total</th>
+                            <th>Actions</th>
                         </tr>
-                    @endforeach
-                    <!-- Display Total from Delivery Details -->
-                    <tr>
-                        <td colspan="5" class="text-end"><strong>Total Amount</strong></td>
-                        <td colspan="2"><strong>{{ number_format($totalFromDeliveryDetails, 2) }}</strong></td>
-                    </tr>
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @foreach ($deliveryDetails as $detail)
+                            <tr id="row-{{ $detail->id }}">
+                                <td><input type="text" class="editable" data-field="product_name"
+                                        value="{{ $detail->product->product_name }}" data-id="{{ $detail->id }}"></td>
+                                <td>{{ number_format(($detail->unit_price / $detail->product->qty_per_unit) * $detail->product->bundle * 1.05, 2) }}
+                                </td>
+                                <td>
+                                    <input type="number" class="editable" data-field="unit_price" style="max-width: 80px;"
+                                        value="{{ number_format($detail->unit_price, 2) }}" data-id="{{ $detail->id }}">
+                                </td>
+                                <td>
+                                        <input type="number" class="editable" data-field="bundle"
+                                            style="max-width: 60px;" value="{{ $detail->product->bundle }}"
+                                            data-id="{{ $detail->id }}">
+                                </td>
+                                <td>{{ $detail->product->item_code }}</td>
+                                <td>
+                                    <input type="input" class="editable" data-field="barcode"
+                                    value="{{ $detail->product->barcode }}" data-id="{{ $detail->id }}"
+                                    style="max-width: 120px;">
+                                </td>
+                                <td>
+                                    <input type="number" class="editable" data-field="quantity"
+                                    value="{{ $detail->quantity }}" data-id="{{ $detail->id }}"
+                                    style="max-width: 80px;">
+                                </td>
+                                <td>
 
-            <!-- Display Total from Finance -->
-            <div class="row">
-                <div class="col-md-6 text-end"><strong>Total from Invoice received:</strong></div>
-                <div class="col-md-6"><strong>{{ number_format($totalFromFinance, 2) }}</strong></div>
+                                    <input type="number" class="editable" data-field="qty_per_unit"
+                                    value="{{ $detail->product->qty_per_unit }}" data-id="{{ $detail->id }}"
+                                    style="max-width: 80px;">
+                                </td>
+                                <td>
+                                        <input type="number" class="editable" data-field="amount"
+                                            value="{{ $detail->amount }}" data-id="{{ $detail->id }}"
+                                            style="max-width: 80px;">
+                                </td>
+                                <td>
+                                    <!-- Delete Button with confirmation -->
+                                    <form method="POST"
+                                        action="{{ url('finances/deliveries/details/' . $finance->id . '/delete/' . $detail->id) }}"
+                                        style="display:inline;"
+                                        onsubmit="return confirm('Are you sure you want to delete this delivery detail?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+                        <!-- Display Total from Delivery Details -->
+                        <tr>
+                            <td colspan="5" class="text-end"><strong>Total Amount</strong></td>
+                            <td colspan="2"><strong>{{ number_format($totalFromDeliveryDetails, 2) }}</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
 
             <!-- Action Buttons Grouped at the Bottom Right -->
             <div class="d-flex justify-content-end gap-2 mt-3">
                 <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#addByCodeModal">Add by Code</button>
-                <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#bulkUploadModal">Bulk Upload</button>
-                <a href="{{ url('finances/deliveries/details/select-products/'.$finance->id) }}" class="btn btn-info">Select Products</a>
+                <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#bulkUploadModal">Bulk
+                    Upload</button>
+                <a href="{{ url('finances/deliveries/details/select-products/' . $finance->id) }}"
+                    class="btn btn-info">Select Products</a>
                 <a href="{{ url('finances/deliveries') }}" class="btn btn-secondary">Back to Deliveries</a>
             </div>
-
         </div>
     </div>
 
@@ -84,7 +112,8 @@
     <div class="modal fade" id="bulkUploadModal" tabindex="-1" aria-labelledby="bulkUploadModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-                <form method="POST" action="{{ url('finances/deliveries/details/bulk-upload') }}" enctype="multipart/form-data">
+                <form method="POST" action="{{ url('finances/deliveries/details/bulk-upload') }}"
+                    enctype="multipart/form-data">
                     @csrf
                     <div class="modal-header">
                         <h5 class="modal-title" id="bulkUploadModalLabel">Bulk Upload CSV</h5>
@@ -94,9 +123,10 @@
                         <!-- File Input for CSV -->
                         <div class="mb-3">
                             <label for="csv_file" class="form-label">Select CSV File</label>
-                            <input type="file" id="csv_file" name="csv_file" class="form-control" required accept=".csv">
-                            <input type="hidden" name="supplier_id" value="{{$finance->supplier_id}}">
-                            <input type="hidden" name="finance_id" value="{{$finance->id}}">
+                            <input type="file" id="csv_file" name="csv_file" class="form-control" required
+                                accept=".csv">
+                            <input type="hidden" name="supplier_id" value="{{ $finance->supplier_id }}">
+                            <input type="hidden" name="finance_id" value="{{ $finance->id }}">
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -112,7 +142,7 @@
     <div class="modal fade" id="addByCodeModal" tabindex="-1" aria-labelledby="addByCodeModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-                <form method="POST" action="{{ url('finances/deliveries/details/'.$finance->id.'/storeByCode') }}">
+                <form method="POST" action="{{ url('finances/deliveries/details/' . $finance->id . '/storeByCode') }}">
                     @csrf
                     <div class="modal-header">
                         <h5 class="modal-title" id="addByCodeModalLabel">Add Item by Code</h5>
@@ -129,7 +159,8 @@
                         <!-- Quantity Input -->
                         <div class="mb-3">
                             <label for="quantity" class="form-label">Quantity</label>
-                            <input type="number" id="quantity" name="quantity" class="form-control" required min="1" step="1">
+                            <input type="number" id="quantity" name="quantity" class="form-control" required
+                                min="1" step="1">
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -139,5 +170,81 @@
                 </form>
             </div>
         </div>
-    </div>
+    </div>    
+@endsection
+
+@section('scripts')
+    <script>
+        // Handle dynamic updates when input fields are changed
+        document.querySelectorAll('.editable').forEach(function(input) {
+            input.addEventListener('blur', function() {
+                const field = input.getAttribute('data-field');
+                const value = input.value;
+                const id = input.getAttribute('data-id');
+
+                // Send AJAX request to update the field value
+                updateField(field, value, id);
+            });
+
+            input.addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    // Move to the next row in the same column
+                    const nextRow = input.closest('tr').nextElementSibling;
+                    if (nextRow) {
+                        const nextInput = nextRow.querySelector(
+                            `input[data-field="${input.getAttribute('data-field')}"]`);
+                        if (nextInput) {
+                            nextInput.focus();
+                        }
+                    }
+                }
+            });
+        });
+
+        function updateField(field, value, id) {
+            const url = "{{ url('finances/deliveries/details/update') }}";
+
+            fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({
+                        field: field,
+                        value: value,
+                        id: id
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        console.log(`${field} updated successfully`);
+                    } else {
+                        alert('Error updating data');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                });
+        }
+    </script>
+@endsection
+
+@section('styles')
+    <style>
+        /* Fixed width for the columns */
+
+
+        th,
+        td {
+            text-align: center;
+        }
+
+        /* Flexbox for aligning quantity, qty_per_unit, and amount inputs in the same row */
+        .d-flex input {
+            flex: 1;
+            max-width: 30px;
+        }
+    </style>
 @endsection

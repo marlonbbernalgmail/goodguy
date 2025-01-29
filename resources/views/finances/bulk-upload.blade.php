@@ -49,7 +49,7 @@
         
                             <!-- Editable Unit Price -->
                             <td>
-                                <input type="number" name="unit_prices[{{ $index }}]" value="{{ $item['unit_price'] }}" class="form-control" min="0" step="0.01" required>
+                                <input  name="unit_prices[{{ $index }}]" value="{{ $item['unit_price'] }}" class="form-control" min="0"  >
                             </td>
         
                             <!-- SRP Display (Not editable) -->
@@ -57,27 +57,27 @@
         
                             <!-- Editable Quantity -->
                             <td>
-                                <input type="number" name="qty[{{ $index }}]" value="{{ $item['qty'] }}" class="form-control" min="1" step="1" required>
+                                <input name="qty[{{ $index }}]" value="{{ $item['qty'] }}" class="form-control" min="1"  >
                             </td>
         
                             <!-- Editable Qty Per Unit -->
                             <td>
-                                <input type="number" name="qty_per_units[{{ $index }}]" value="{{ $item['qty_per_unit'] }}" class="form-control" min="1" step="1" required>
+                                <input name="qty_per_units[{{ $index }}]" value="{{ $item['qty_per_unit'] }}" class="form-control" min="1"  >
                             </td>
         
                             <!-- Editable Bundle -->
                             <td>
-                                <input type="number" name="bundles[{{ $index }}]" value="{{ $item['bundle'] }}" class="form-control" min="1" step="1" required>
+                                <input name="bundles[{{ $index }}]" value="{{ $item['bundle'] }}" class="form-control" min="1"  >
                             </td>
         
                             <!-- Editable Barcode -->
                             <td>
-                                <input type="text" name="barcodes[{{ $index }}]" value="{{ $item['barcode'] }}" class="form-control" required>
+                                <input type="text" name="barcodes[{{ $index }}]" value="{{ $item['barcode'] }}" class="form-control" >
                             </td>
         
                             <!-- Editable Total Paid (Amount) -->
                             <td>
-                                <input type="number" name="total_paid[{{ $index }}]" value="{{ $item['total_paid'] }}" class="form-control" min="0" step="0.01" required>
+                                <input name="total_paid[{{ $index }}]" value="{{ $item['total_paid'] }}" class="form-control" min="0"  >
                             </td>
                         </tr>
                     @endforeach

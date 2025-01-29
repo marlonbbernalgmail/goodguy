@@ -72,16 +72,16 @@
         </a>
       </div>
       <div class="col-4">
-        <a href="{{ url('/finances/filtered') }}" class="dashboard-button w-100">
-          <i class="fas fa-th-list menu-icon"></i>
-          <span>Filtered Products</span>
+        <a href="{{ url('/finances/expenses') }}" class="dashboard-button w-100">
+          <i class="fas fa-calculator menu-icon"></i>
+          <span>Expenses</span>
         </a>
       </div>
 
       <div class="col-4">
-        <a href="{{ url('/reports') }}" class="dashboard-button w-100">
-          <i class="fas fa-chart-line menu-icon"></i>
-          <span>Reports</span>
+        <a href="{{ url('/finances/gcash') }}" class="dashboard-button w-100">
+          <i class="fas fa-money-bill menu-icon"></i>
+          <span>Gcash</span>
         </a>
       </div>
       <div class="col-4">

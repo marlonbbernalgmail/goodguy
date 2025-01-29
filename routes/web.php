@@ -321,11 +321,29 @@ Route::middleware('auth')->group(function () {
                     Route::post('/details/add-selected-products', 'addSelectedProducts');
                 });
             });
+
+            Route::controller(\App\Http\Controllers\Finance\ExpensesController::class)->group(function () {
+                Route::prefix('expenses')->group(function () {
+                    Route::get('/', 'index');
+                    Route::post('/store', 'store');
+                    Route::delete('delete/{id}', 'destroy');
+                    Route::put('update', 'update');
+                });
+            });
+            Route::controller(\App\Http\Controllers\Finance\GcashController::class)->group(function () {
+                Route::prefix('gcash')->group(function () {
+                    Route::get('/', 'index');
+                    Route::post('/store', 'store');
+                    Route::delete('delete/{id}', 'destroy');
+                    Route::put('update', 'update');
+                });
+            });                       
         });
 
         Route::get('/counting-game', function () {
             return view('counting-game');
         });
+
 
     });
 });

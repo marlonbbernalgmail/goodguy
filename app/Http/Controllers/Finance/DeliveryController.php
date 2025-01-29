@@ -421,21 +421,25 @@ class DeliveryController extends Controller
     public function update(Request $request){
 
         $detail = DeliveryDetail::find($request->id);
-
+// pre($request->all());
         if(in_array($request->field, ['amount', 'quantity'])){
             $detail->{$request->field} = $request->value;
+            $detail->save();
         }
 
-        if(in_array($request->field, ['unit_price', 'qty_per_unit', 'barcode', 'bundle'])){
+        if(in_array($request->field, ['unit_price', 'qty_per_unit', 'barcode', 'bundle','barcode'])){
             $detail->product->{$request->field} = $request->value;
+            $detail->product->save();
         }
 
         if($request->field == 'unit_price'){
             $detail->{$request->field} = $request->value;
             $detail->product->{$request->field} = $request->value;
+            $detail->save();
+            $detail->product->save();
         }
 
-        $detail->save();
+        
     
         return response()->json(['success' => true]);
 

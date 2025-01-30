@@ -4,8 +4,21 @@
     <div class="container">
         <h1 class="mb-4">Gcash</h1>
 
-        <!-- Add Expenses Button -->
-        <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addExpenseModal">Add Gcash</button>
+
+        <!-- Flex Container for Add Gcash Button and Status Counter -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <!-- Add Cash Button -->
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addExpenseModal">Add Gcash</button>
+
+            <!-- Status Counter -->
+            <div>
+                <strong>Status Counter:</strong>
+                @foreach ($gcashStatus as $status)
+                    <span>{{ $status->flag }}: {{ number_format($status->amount, 2) }}</span>
+                    @if (!$loop->last) | @endif
+                @endforeach
+            </div>
+        </div>
 
         <!-- Expenses Table -->
         <table class="table table-bordered">

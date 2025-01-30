@@ -18,6 +18,7 @@
                     <thead>
                         <tr>
                             <th>Batch Date</th>
+                            <th>Opening Cash</th>
                             <th>Sales</th>
                             <th>Cash In</th>
                             <th>Cash Out</th>
@@ -30,12 +31,14 @@
                         @foreach ($mergedData as $data)
                             <tr>
                                 <td>{{ \Carbon\Carbon::parse($data->batch_date)->format('F j, Y') }}</td>
+                                <td>{{ number_format($data->opening_cash, 2) }}</td>
                                 <td>{{ number_format($data->daily_total, 2) }}</td>
                                 <td>{{ number_format($data->daily_cash_in_total, 2) }}</td>
                                 <td>{{ number_format($data->daily_cashout_total, 2) }}</td>
-                                <td>{{ number_format($data->daily_total + $data->daily_cash_in_total - $data->daily_cashout_total, 2) }}</td>
+                                <td>{{ number_format($data->opening_cash + $data->daily_total + $data->daily_cash_in_total - $data->daily_cashout_total, 2) }}</td>
                                 <td>{{ number_format($data->daily_cash_tracker_total, 2) }}</td>
-                                <td>{{ number_format($data->daily_total + $data->daily_cash_in_total - $data->daily_cashout_total - $data->daily_cash_tracker_total, 2) }}</td>
+                                <td>{{ number_format($data->opening_cash + $data->daily_total + $data->daily_cash_in_total - $data->daily_cashout_total - $data->daily_cash_tracker_total, 2) }}</td>
+
                             </tr>
                         @endforeach
                     </tbody>

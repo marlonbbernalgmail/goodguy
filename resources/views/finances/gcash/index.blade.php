@@ -140,9 +140,9 @@
                         <div class="mb-3">
                             <label for="accnt" class="form-label">Account Number</label>
                             <select class="form-select" id="accnt" name="accnt" required>
-                                <option value="cp1">Cp1</option>
-                                <option value="cp2">Cp2</option>
-                                <option value="cp3">Cp3</option>
+                                <option value="673">673</option>
+                                <option value="297">297</option>
+                                <option value="075">075</option>
                             </select>
                         </div>
                         <div class="mb-3">

@@ -11,6 +11,7 @@ use App\Models\DailyCashTracker;
 class DailyReportController extends Controller
 {
 
+
     public function index()
     {
         // Fetch the daily sales report, grouped by batch_date
@@ -38,15 +39,20 @@ class DailyReportController extends Controller
             ->get() // Get all the daily cash tracker entries
             ->keyBy('batch_date'); // Key by batch_date for easy lookup
     
-        // Merge both results by batch_date using collections
+        // Calculate "Opening Cash" for the previous day
         $mergedData = $sales->map(function($sale) use ($cashIn, $cashout, $dailyCashTracker) {
             $cash = $cashout->firstWhere('batch_date', $sale->batch_date);
             $cashIn = $cashIn->firstWhere('batch_date', $sale->batch_date);
             $dailyCash = $dailyCashTracker->get($sale->batch_date);
+            
+            // Get the opening cash from the previous day
+            $previousDay = Carbon::parse($sale->batch_date)->subDay()->format('Ymd');
+            $openingCash = isset($dailyCashTracker[$previousDay]) ? $dailyCashTracker[$previousDay]->amount : 0;
     
             $sale->daily_cash_in_total = $cashIn ? $cashIn->daily_cash_in_total : 0;
             $sale->daily_cashout_total = $cash ? $cash->daily_cashout_total : 0;
             $sale->daily_cash_tracker_total = $dailyCash ? $dailyCash->amount : 0; // Add the daily cash tracker value
+            $sale->opening_cash = $openingCash; // Set the opening cash
     
             return $sale;
         });
@@ -54,6 +60,7 @@ class DailyReportController extends Controller
         // Pass the merged data and pagination links to the view
         return view('finances.dailyReport.index', compact('mergedData', 'sales', 'cashIn', 'cashout', 'dailyCashTracker'));
     }
+    
     
 
 

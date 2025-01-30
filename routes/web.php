@@ -337,7 +337,13 @@ Route::middleware('auth')->group(function () {
                     Route::delete('delete/{id}', 'destroy');
                     Route::put('update', 'update');
                 });
-            });                       
+            });
+            Route::controller(\App\Http\Controllers\Finance\DailyReportController::class)->group(function () {
+                Route::prefix('dailyReport')->group(function () {
+                    Route::get('/', 'index');
+                    Route::post('/saveCash', 'saveCash');
+                });
+            });                      
         });
 
         Route::get('/counting-game', function () {

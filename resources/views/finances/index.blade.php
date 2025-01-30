@@ -85,9 +85,9 @@
         </a>
       </div>
       <div class="col-4">
-        <a href="{{ url()->previous() }}" class="dashboard-button w-100">
-          <i class="fas fa-arrow-left menu-icon"></i>
-          <span>Back</span>
+        <a href="{{ url('/finances/dailyReport') }}" class="dashboard-button w-100">
+          <i class="fas fa-file-alt menu-icon"></i>
+          <span>Daily Report</span>
         </a>
       </div>
       <div class="col-4">

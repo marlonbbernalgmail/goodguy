@@ -195,6 +195,16 @@ Route::middleware('auth')->group(function () {
                 Route::post('/inventory/update', 'update');
                 Route::get('/inventory/suysing', 'suysing');
             });
+            Route::prefix('reports')->group(function () {
+                Route::controller(\App\Http\Controllers\Grocery\ReportsController::class)->group(function () {
+                    Route::get('/', 'index');
+                    Route::get('/transactions', 'transactions');
+                    Route::get('/transaction-items/{id}', 'getTransactionItems');
+                    Route::post('/update-item-quantity', 'updateItemQuantity');
+                    Route::post('/delete-item', 'deleteItem');
+                    Route::post('/pay-via-gcash', 'payViaGcash');
+                });
+            });
         });
         Route::get('/uploads', [UploadsController::class, 'index'])->name('uploads.form');
         Route::post('/uploads', [UploadsController::class, 'upload_file'])->name('uploads.file');

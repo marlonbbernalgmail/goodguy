@@ -22,14 +22,14 @@ class DailyReportController extends Controller
     
         // Fetch the daily cash report from the finances table, filtered by type 'in' and grouped by batch_date
         $cashIn = \App\Models\Finance::selectRaw('batch_date, SUM(amount) as daily_cash_in_total')
-            ->where('type', 'in')
+            ->where('type', 'out')
             ->groupBy('batch_date')
             ->orderBy('batch_date', 'desc')
             ->paginate(10); // Pagination for cash in data
     
         // Fetch the daily cashout report from the finances table, filtered by type 'out' and grouped by batch_date
         $cashout = \App\Models\Finance::selectRaw('batch_date, SUM(amount) as daily_cashout_total')
-            ->where('type', 'out')
+            ->where('type', 'in')
             ->groupBy('batch_date')
             ->orderBy('batch_date', 'desc')
             ->paginate(10); // Pagination for cashout data

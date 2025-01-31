@@ -76,7 +76,7 @@
           { name: 'Transact', icon: 'fas fa-cash-register', route: '/grocery/transact_new', disabled: 'false', is_inertial_link: 'true', is_inertial_link: 'true' },
           { name: 'Stocks', icon: 'fas fa-th', route: '/stocks', disabled: 'false', is_inertial_link: 'false' },
           { name: 'Finances', icon: 'fas fa-calculator', route: '/finances', disabled: 'false', is_inertial_link: 'false' },
-          { name: 'Reports', icon: 'fas fa-chart-line', route: '/grocery/transactions', disabled: 'false', is_inertial_link: 'true' },
+          { name: 'Reports', icon: 'fas fa-chart-line', route: '/grocery/reports', disabled: 'false', is_inertial_link: 'false' },
           { name: 'Employees', icon: 'fas fa-user-friends', route: '/employee', disabled: 'false', is_inertial_link: 'false' },
           { name: 'Suppliers', icon: 'fas fa-user-tie', route: '/suppliers', disabled: 'false', is_inertial_link: 'false' },
           { name: 'Deliveries', icon: 'fas fa-motorcycle', route: '/delivery', disabled: 'false', is_inertial_link: 'false' },

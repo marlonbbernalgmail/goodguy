@@ -7,6 +7,7 @@ use Illuminate\Pagination\Paginator;
 use App\Observers\LaundryListObserver;
 use App\Models\LaundryList;
 
+
 class AppServiceProvider extends ServiceProvider
 {
     /**

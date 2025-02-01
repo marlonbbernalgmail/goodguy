@@ -286,6 +286,10 @@ class DeliveryController extends Controller
                     $product->unit_price = $unitPrice;
                     $product->save();
                 }
+                $unit = $product->unit;
+                $qtyPerUnit = $product->qty_per_unit;
+                $bundle = $product->bundle;
+                $barcode = $product->barcode;
             }
     
             // Calculate SRP (Sales Recommended Price)

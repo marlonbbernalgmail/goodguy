@@ -2,8 +2,11 @@
 
 @section('content')
 <div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3>Delivery Dates</h3>
+    <div class="d-flex align-items-center mb-4">
+        <a href="{{ url('/finances') }}" class="me-3">
+            <i class="fas fa-calculator fs-4"></i>
+        </a>
+        <h3 class="mb-0 me-auto">Delivery Dates</h3>
         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newDeliveryModal">
             New Delivery
         </button>

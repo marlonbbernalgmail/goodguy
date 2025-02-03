@@ -5,7 +5,12 @@
 @section('content')
     <div class="mt-5">
         <div class="d-flex justify-content-between align-items-center">
-            <h3>Daily Reports</h3>
+            <div class="d-flex align-items-center gap-3">
+                <a href="{{ url('/finances') }}" class="me-3">
+                    <i class="fas fa-calculator fs-4"></i>
+                </a>
+                <h3 class="mb-0">Daily Reports</h3>
+            </div>
             <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addFundsModal">
                 Add Actual Funds Onhand
             </button>

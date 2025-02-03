@@ -11,10 +11,10 @@ class ExpensesController extends Controller
 
     public function index()
     {
-        // Retrieve finances with category 'expenses', paginate with 10 records per page
-        $expenses = Finance::where('category', 'expenses')->paginate(10);
-    
-        // Pass the expenses data to the view
+        $expenses = Finance::where('category', 'expenses')
+            ->orderBy('created_at', 'desc')
+            ->paginate(20);
+
         return view('finances.expenses.index', compact('expenses'));
     }
     

@@ -17,6 +17,7 @@ class DailyReportController extends Controller
     {
         // Fetch the daily sales report, grouped by batch_date
         $sales = GroceryTransaction::selectRaw('batch_date, SUM(total) as daily_total')
+            ->where('status', 'paid')
             ->groupBy('batch_date')
             ->orderBy('batch_date', 'desc')
             ->paginate(10); // Pagination for sales data

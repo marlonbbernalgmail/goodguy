@@ -15,22 +15,39 @@ class DeliveryController extends Controller
 {
 
 
-    public function index(){
+    public function index()
+    {
+        $finances = Finance::select('batch_date')
+            ->where('category', 'deliveries')
+            ->groupBy('batch_date')
+            ->orderBy('batch_date', 'desc')
+            ->paginate(20);
 
-        // Get all finance records related to deliveries
-        $finances = Finance::where('category', 'deliveries')->paginate(20);
-
-        // For each finance record, calculate the total amount from related delivery_details
         foreach ($finances as $finance) {
-            $finance->total_amount = $finance->deliveryDetails->sum('amount');
+            $finance->total_amount = Finance::where('batch_date', $finance->batch_date)
+                ->where('category', 'deliveries')
+                ->sum('amount');
         }
 
-        $suppliers = Supplier::all();
+        $suppliers = Supplier::orderBy('name')->get();
 
-        return view('finances.deliveries', compact('finances', 'suppliers'));
-
+        return view('finances.deliveries-by-dates', compact('finances', 'suppliers'));
     }
 
+    public function byDates($batchDate)
+    {
+        $finances = Finance::where('batch_date', $batchDate)
+            ->where('category', 'deliveries')
+            ->with(['deliveryDetails', 'deliveryDetails.product'])
+            ->orderBy('created_at', 'asc')
+            ->get();
+    
+        $totalFromDeliveryDetails = $finances->sum(function($finance) {
+            return $finance->deliveryDetails->sum('amount');
+        });
+    
+        return view('finances.deliveries', compact('finances', 'batchDate', 'totalFromDeliveryDetails'));
+    }
 
     public function storeDelivery(Request $request)
     {

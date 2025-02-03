@@ -60,6 +60,7 @@ class DeliveryController extends Controller
 
         $deliveryDetails = $finance->deliveryDetails;
 
+
         $totalFromDeliveryDetails = $finance->deliveryDetails->sum('amount');
 
 
@@ -241,8 +242,14 @@ class DeliveryController extends Controller
         while (($row = fgetcsv($fileHandle)) !== false) {
             // Assuming CSV column contains 'item_code' in the first column
             $itemCode = $row[0];  // Item code in the first column
+
+            // Skip processing if item_code is empty
+            if (empty($itemCode)) {
+                continue;
+            }
+            
             $productName = $row[1] ?? null; // Product name in the second column (optional)
-            $unitPrice = $row[2] ?? null; // Unit price in the third column (optional)
+            $unitPrice = $row[2] ?? 0; // Unit price in the third column (optional)
             $totalPaid = $row[3] ?? 0; // Total paid (amount) in the fourth column (optional)
             $qty = $row[4] ?? null; // Quantity in the fifth column (optional)
             $unit = $row[5] ?? 'pc'; // Default unit is 'pc' if not provided
@@ -268,11 +275,11 @@ class DeliveryController extends Controller
                 // Insert the new product with item_code only (other fields can be null)
                 $product = Product::create([
                     'item_code' => $itemCode,
-                    'product_name' => $productName ?? null,
-                    'unit_price' => $unitPrice ?? 0, // Default to 0 if not provided
-                    'unit' => $unit,  // Ensure the unit is valid
-                    'qty_per_unit' => $qtyPerUnit,  // Ensure valid qty_per_unit
-                    'bundle' => $bundle, // Ensure valid bundle
+                    'product_name' => $productName,
+                    'unit_price' => $unitPrice,
+                    'unit' => $unit, 
+                    'qty_per_unit' => $qtyPerUnit,
+                    'bundle' => $bundle,
                     'barcode' => $barcode,
                     'supplier_id' => $supplierId,
                 ]);
@@ -286,17 +293,19 @@ class DeliveryController extends Controller
                     $product->unit_price = $unitPrice;
                     $product->save();
                 }
+
                 $unit = $product->unit;
                 $qtyPerUnit = $product->qty_per_unit;
                 $bundle = $product->bundle;
                 $barcode = $product->barcode;
+
             }
     
             // Calculate SRP (Sales Recommended Price)
             $srp = ($product->unit_price / $qtyPerUnit) * $bundle * 1.05;
 
             if($totalPaid > 0 && $product->unit_price > 0){
-                $qty = $totalPaid / $product->unit_price;
+                $qty = round($totalPaid / $product->unit_price);
             }
     
             // Store item code, product name, unit price, and existence status in the array
@@ -332,26 +341,25 @@ class DeliveryController extends Controller
         $financeId = $request->input('finance_id');
         
         // Loop through each item and save/update the delivery details
-        foreach ($request->input('product_names') as $index => $productName) {
-            $itemCode = $request->input('item_codes.' . $index);
+        foreach ($request->input('item_codes') as $index => $itemCode) {
             $unitPrice = $request->input('unit_prices.' . $index);
             $quantity = $request->input('qty.' . $index);
-            $qtyPerUnit = $request->input('qty_per_units.' . $index);
-            $bundle = $request->input('bundles.' . $index);
-            $barcode = $request->input('barcodes.' . $index);
             $totalPaid = $request->input('total_paid.' . $index);
 
-    
+
             // Skip empty item codes, quantities, or unit prices
             if (empty($itemCode) || empty($quantity) || empty($unitPrice)) {
                 continue;  // Skip this row if any required field is missing
             }
+
+            // ... rest of the loop
     
             // Find the product by item code and supplier_id (since we already created products previously)
             $product = Product::where('item_code', $itemCode)
                 ->where('supplier_id', $supplierId)
                 ->first();
-    
+                // pre($unitPrice);
+            // pre($product->toArray());
             if (!$product) {
                 // Skip this row if the product doesn't exist in the products table
                 continue;

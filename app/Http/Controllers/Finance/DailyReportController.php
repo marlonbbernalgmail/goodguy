@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\GroceryTransaction;
 use Carbon\Carbon;
 use App\Models\DailyCashTracker;
+use App\Models\Finance;
 
 class DailyReportController extends Controller
 {
@@ -76,7 +77,22 @@ class DailyReportController extends Controller
     
         return redirect()->back()->with('success', 'Cash added successfully!');
     }
+
+    public function cashIn($batchDate)
+    {
+        // Fetch the cash in data for the selected batch_date
+        $cashIns = Finance::where('type', 'in')
+            ->where('batch_date', $batchDate)
+            ->get();
     
+        return view('finances.dailyReport.cashIn', compact('cashIns', 'batchDate'));
+    }
     
+    public function cashOut($batchDate) {
+        $cashOuts = Finance::where('batch_date', $batchDate)
+                          ->where('type', 'out')
+                          ->get();
+        return view('finances.dailyReport.cashOut', compact('cashOuts', 'batchDate'));
+    }
     
 }

@@ -352,6 +352,8 @@ Route::middleware('auth')->group(function () {
                 Route::prefix('dailyReport')->group(function () {
                     Route::get('/', 'index');
                     Route::post('/saveCash', 'saveCash');
+                    Route::get('/cash-in/{batchDate}', 'cashIn');
+                    Route::get('/cash-out/{batchDate}', 'cashOut');
                 });
             });                      
         });

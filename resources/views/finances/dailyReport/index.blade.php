@@ -33,8 +33,16 @@
                                 <td>{{ \Carbon\Carbon::parse($data->batch_date)->format('F j, Y') }}</td>
                                 <td>{{ number_format($data->opening_cash, 2) }}</td>
                                 <td>{{ number_format($data->daily_total, 2) }}</td>
-                                <td>{{ number_format($data->daily_cash_in_total, 2) }}</td>
-                                <td>{{ number_format($data->daily_cashout_total, 2) }}</td>
+                                <td>
+                                    <a href="{{ url('finances/dailyReport/cash-in/' . $data->batch_date) }}" class="text-primary">
+                                        {{ number_format($data->daily_cash_in_total, 2) }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{{ url('finances/dailyReport/cash-out/' . $data->batch_date) }}" class="text-primary">
+                                        {{ number_format($data->daily_cashout_total, 2) }}
+                                    </a>
+                                </td>
                                 <td>{{ number_format($data->opening_cash + $data->daily_total + $data->daily_cash_in_total - $data->daily_cashout_total, 2) }}</td>
                                 <td>{{ number_format($data->daily_cash_tracker_total, 2) }}</td>
                                 <td>{{ number_format($data->opening_cash + $data->daily_total + $data->daily_cash_in_total - $data->daily_cashout_total - $data->daily_cash_tracker_total, 2) }}</td>

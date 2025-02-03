@@ -24,8 +24,8 @@
                 <table class="table table-bordered">
                     <thead>
                         <tr>
-                            <th>Item</th>
-                            <th>Srp</th>
+                            <th>Product Name</th>
+                            <th>SRP</th>  
                             <th>Unit Price</th>
                             <th>Bundle</th>
                             <th>Item Code</th>
@@ -33,58 +33,82 @@
                             <th>Qty</th>
                             <th>Qty Per Unit</th>
                             <th>Total</th>
-                            <th>Actions</th>
+                            @if(!$finance->stocks_updated)
+                                <th>Actions</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($deliveryDetails as $detail)
                             <tr id="row-{{ $detail->id }}">
-                                <td><input type="text" class="editable" data-field="product_name"
-                                        value="{{ $detail->product->product_name }}" data-id="{{ $detail->id }}"></td>
-                                <td>{{ number_format(($detail->unit_price / $detail->product->qty_per_unit) * $detail->product->bundle * 1.05, 2) }}
+                                <td>
+                                    <p class="editable" data-field="product_name" data-id="{{ $detail->id }}" style="white-space: normal; word-wrap: break-word; width: 100px;">
+                                        {{ $detail->product->product_name }}
+                                    </p>
                                 </td>
+
+                                <td>
+                                    {{ number_format(($detail->unit_price / $detail->product->qty_per_unit) * $detail->product->bundle * 1.05, 2) }}
+                                </td>
+
                                 <td>
                                     <input type="number" class="editable" data-field="unit_price" style="max-width: 80px;"
-                                        value="{{ number_format($detail->unit_price, 2) }}" data-id="{{ $detail->id }}">
+                                        value="{{ $detail->unit_price }}" data-id="{{ $detail->id }}" readonly>
                                 </td>
                                 <td>
-                                        <input type="number" class="editable" data-field="bundle"
-                                            style="max-width: 60px;" value="{{ $detail->product->bundle }}"
-                                            data-id="{{ $detail->id }}">
+                                    @if(!$finance->stocks_updated)
+                                        <input type="number" class="editable" data-field="bundle" style="max-width: 60px;"
+                                            value="{{ $detail->product->bundle }}" data-id="{{ $detail->id }}">
+                                    @else
+                                        {{ $detail->product->bundle }}
+                                    @endif
                                 </td>
                                 <td>{{ $detail->product->item_code }}</td>
                                 <td>
-                                    <input type="input" class="editable" data-field="barcode"
-                                    value="{{ $detail->product->barcode }}" data-id="{{ $detail->id }}"
-                                    style="max-width: 120px;">
+                                    @if(!$finance->stocks_updated)
+                                        <input type="input" class="editable" data-field="barcode"
+                                            value="{{ $detail->product->barcode }}" data-id="{{ $detail->id }}"
+                                            style="max-width: 120px;">
+                                    @else
+                                        {{ $detail->product->barcode }}
+                                    @endif
                                 </td>
                                 <td>
-                                    <input type="number" class="editable" data-field="quantity"
-                                    value="{{ $detail->quantity }}" data-id="{{ $detail->id }}"
-                                    style="max-width: 80px;">
+                                    @if(!$finance->stocks_updated)
+                                        <input type="number" class="editable" data-field="quantity"
+                                            value="{{ $detail->quantity }}" data-id="{{ $detail->id }}"
+                                            style="max-width: 80px;">
+                                    @else
+                                        {{ $detail->quantity }}
+                                    @endif
                                 </td>
                                 <td>
-
-                                    <input type="number" class="editable" data-field="qty_per_unit"
-                                    value="{{ $detail->product->qty_per_unit }}" data-id="{{ $detail->id }}"
-                                    style="max-width: 80px;">
+                                    @if(!$finance->stocks_updated)
+                                        <input type="number" class="editable" data-field="qty_per_unit"
+                                            value="{{ $detail->product->qty_per_unit }}" data-id="{{ $detail->id }}"
+                                            style="max-width: 80px;">
+                                    @else
+                                        {{ $detail->product->qty_per_unit }}
+                                    @endif
                                 </td>
                                 <td>
+                                    @if(!$finance->stocks_updated)
                                         <input type="number" class="editable" data-field="amount"
                                             value="{{ $detail->amount }}" data-id="{{ $detail->id }}"
                                             style="max-width: 80px;">
+                                    @else
+                                        {{ $detail->amount }}
+                                    @endif
                                 </td>
+                                @if(!$finance->stocks_updated)
                                 <td>
-                                    <!-- Delete Button with confirmation -->
-                                    <form method="POST"
-                                        action="{{ url('finances/deliveries/details/' . $finance->id . '/delete/' . $detail->id) }}"
-                                        style="display:inline;"
-                                        onsubmit="return confirm('Are you sure you want to delete this delivery detail?');">
+                                    <form action="{{ url('finances/deliveries/details/'.$detail->id) }}" method="POST" class="d-inline">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                                     </form>
                                 </td>
+                                @endif
                             </tr>
                         @endforeach
                         <!-- Display Total from Delivery Details -->
@@ -98,9 +122,12 @@
 
             <!-- Action Buttons Grouped at the Bottom Right -->
             <div class="d-flex justify-content-end gap-2 mt-3">
-                <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#addByCodeModal">Add by Code</button>
-                <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#bulkUploadModal">Bulk
-                    Upload</button>
+                @if(!$finance->stocks_updated)
+                    <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#addByCodeModal">Add by Code</button>
+                    <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#bulkUploadModal">Bulk Upload</button>
+                    <a href="{{ url('finances/deliveries/details/select-products/' . $finance->id) }}"
+                        class="btn btn-info">Select Products</a>                   
+                @endif
                 <a href="{{ url('finances/deliveries/details/select-products/' . $finance->id) }}"
                     class="btn btn-info">Select Products</a>
                 <a href="{{ url('finances/deliveries') }}" class="btn btn-secondary">Back to Deliveries</a>
@@ -139,7 +166,8 @@
     </div>
 
     <!-- Modal to add item by code -->
-    <div class="modal fade" id="addByCodeModal" tabindex="-1" aria-labelledby="addByCodeModalLabel" aria-hidden="true">
+    <div class="modal fade" id="addByCodeModal" tabindex="-1" aria-labelledby="addByCodeModalLabel"
+        aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <form method="POST" action="{{ url('finances/deliveries/details/' . $finance->id . '/storeByCode') }}">
@@ -170,7 +198,7 @@
                 </form>
             </div>
         </div>
-    </div>    
+    </div>
 @endsection
 
 @section('scripts')

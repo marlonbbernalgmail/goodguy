@@ -318,6 +318,7 @@ Route::middleware('auth')->group(function () {
             Route::controller(\App\Http\Controllers\Finance\DeliveryController::class)->group(function () {
                 Route::prefix('deliveries')->group(function () {
                     Route::get('/', 'index');
+                    Route::get('/by-dates/{batchDate}', 'byDates');
                     Route::post('/store', 'storeDelivery');
                     Route::get('/details/{id}', 'showDetails');
                     Route::post('/details/update', 'update');

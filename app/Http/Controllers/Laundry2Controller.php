@@ -132,7 +132,11 @@ class laundry2Controller extends Controller
     {
 
         // Retrieve the laundry list by its ID
-        $laundryList = LaundryList::with('customer')->findOrFail($id);
+        $laundryList = LaundryList::with('customer')->find($id);
+
+        if(!$laundryList){
+            return redirect(url("/laundry/pending"));
+        }
 
         if($laundryList->status == 'ready for pick up'){
             return redirect(url("/laundry/pickup/{$laundryList->id}"));
@@ -206,7 +210,11 @@ class laundry2Controller extends Controller
     public function pickup($id)
     {
 
-        $list = LaundryList::with('customer')->findOrFail($id);
+        $list = LaundryList::with('customer')->find($id);
+
+        if(!$list){
+            return redirect(url("/laundry/pickups"));
+        }
 
         return view('laundry.pick', compact('list'));
     }
@@ -230,7 +238,7 @@ class laundry2Controller extends Controller
             'amount' => $paymentAmount,
             'batch_date' => Carbon::now()->format('Ymd'), // YYYYMMDD format
         ]);    
-    
+
         // Update the amount received
         $laundryList->amount_received += $paymentAmount;
         // Check  if fully paid
@@ -246,7 +254,7 @@ class laundry2Controller extends Controller
     
         // Provide feedback to the user
         if ($laundryList->is_paid === 'true') {
-            return redirect()->back()->with('success', "Payment received and status updated to 'picked up'!");
+           return redirect(url('laundry/pickups'));
         } else {
             return redirect()->back()->with('error', 'Bill should be fully paid before pick up!');
         }
@@ -489,6 +497,29 @@ class laundry2Controller extends Controller
 
         return view('laundry.salesByDate', compact('payments', 'totalPayments', 'date'));
 
+    }
+
+    public function tagAs( Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|in:inhouse,void,picked up',
+        ]);
+    
+        $status = $request->input('status');
+
+        $laundryList = LaundryList::findOrFail($id);
+        $laundryList->status = $status;
+
+        if($status == 'picked up'){
+            $laundryList->is_picked_up = 'true';
+            $laundryList->amount_received = $laundryList->total;
+        }
+
+        $laundryList->notes = 'Tagged as ' . $status;
+        
+        $laundryList->save();
+    
+        return redirect('/laundry/pickups')->with('success', "List tagged as '{$request->input('tag')}' successfully!");
     }
 
 

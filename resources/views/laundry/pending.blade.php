@@ -87,7 +87,7 @@
                 <i class="fas fa-home"></i>
             </a>
             <!-- Back Button -->
-            <a href="{{ url()->previous() }}" class="home-icon position-absolute" style="left: 70px;">
+            <a href="{{ url('laundry/tasks') }}" class="home-icon position-absolute" style="left: 70px;">
                 <i class="fas fa-arrow-left"></i>
             </a>   
             <h2 class="text-center mt-5">{{$status}}</h2>

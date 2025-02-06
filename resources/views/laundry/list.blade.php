@@ -136,6 +136,39 @@
             <i class="fas fa-arrow-left"></i>
         </a>       
        
+        <!-- Delete Button - Super Admin Only -->
+        @if(auth()->user()->role === 'super admin')
+        <a href="#" class="home-icon position-absolute" 
+           style="left: 250px;" 
+           data-bs-toggle="modal" 
+           data-bs-target="#deleteModal">
+            <i class="fas fa-trash"></i>
+        </a>
+
+        <!-- Delete Confirmation Modal -->
+        <div class="modal fade" id="deleteModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirm Delete</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want to delete this laundry list?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <form action="{{ url('/laundry/admin/adminDelete/' . $laundryList->id) }}" method="POST" class="d-inline">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @endif
+
         <!-- Total Amount -->
         <div class="total-amount position-absolute">
             ₱<span id="totalAmount">{{ $laundryList->total }}</span>

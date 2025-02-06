@@ -131,6 +131,7 @@
                             <th>Stock Name</th>
                             <th>Barcode</th>
                             <th>Stocks</th>
+                            <th>Low Stock Alert</th>
                             <th>Suggested Replenishment</th>
                             <th>Total Sales (Last 7 Days)</th>
                             @foreach($dates as $date)
@@ -158,6 +159,19 @@
                                         >
                                     @else
                                         {{ $product->count ?? 0 }}
+                                    @endif
+                                </td>
+                                <td>
+                                    @if(auth()->user()->role === 'super admin')
+                                        <input 
+                                            type="number" 
+                                            class="form-control" 
+                                            value="{{ $product->stock_lo ?? 0 }}" 
+                                            data-stock-id="{{ $product->stock_id }}"
+                                            onchange="updateStockLo(this)"
+                                        >
+                                    @else
+                                        {{ $product->stock_lo ?? 0 }}
                                     @endif
                                 </td>
                                 <td>
@@ -254,6 +268,32 @@
             })
             .catch(error => {
                 console.error('Error updating stock:', error);
+                alert('An error occurred.');
+            });
+        }
+
+        function updateStockLo(input) {
+            const stockId = input.getAttribute('data-stock-id');
+            const newValue = input.value;
+
+            fetch(`/stocks/updateStockLo/${stockId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                body: JSON.stringify({ stock_lo: newValue })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    console.log('Low stock alert updated successfully!');
+                } else {
+                    console.log('Failed to update low stock alert.');
+                }
+            })
+            .catch(error => {
+                console.error('Error updating low stock alert:', error);
                 alert('An error occurred.');
             });
         }

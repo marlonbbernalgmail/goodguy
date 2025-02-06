@@ -54,18 +54,21 @@ class DeliveryController extends Controller
         $request->validate([
             'amount' => 'required|numeric|min:0',
             'supplier_id' => 'required|exists:suppliers,id',
+            'batch_date' => 'required|date'
         ]);
-    
-        // Create the finance record for the delivery
+
+        $batchDate = Carbon::parse($request->batch_date)->format('Ymd');
+
         $finance = Finance::create([
             'amount' => $request->amount,
-            'type' => 'out', // Default to 'out'
-            'category' => 'deliveries', // Default to 'deliveries'
-            'batch_date' => Carbon::now()->format('Ymd'),
+            'type' => 'out',
+            'category' => 'deliveries',
+            'batch_date' => $batchDate,
             'supplier_id' => $request->supplier_id,
         ]);
-    
-        return redirect(url('finances/deliveries/details/'. $finance->id)) ->with('success', 'Delivery added successfully!');
+
+        return redirect(url('finances/deliveries/details/'. $finance->id))
+            ->with('success', 'Delivery added successfully!');
     }
 
     public function showDetails($id)

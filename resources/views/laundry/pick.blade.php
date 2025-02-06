@@ -118,9 +118,76 @@
             </div>
 
             <!-- Back Button -->
-            <a href="{{ url()->previous() }}" class="home-icon position-absolute" style="left: 70px;">
+            <a href="{{ url('laundry/pickups') }}" class="home-icon position-absolute" style="left: 70px;">
                 <i class="fas fa-arrow-left"></i>
             </a>
+
+            <!-- Super Admin Controls -->
+            @if (auth()->user()->role === 'super admin')
+                <!-- Delete Button -->
+                <a href="#" class="home-icon position-absolute" style="left: 130px;" data-bs-toggle="modal"
+                    data-bs-target="#deleteModal">
+                    <i class="fas fa-trash"></i>
+                </a>
+
+                <!-- Status Button -->
+                <a href="#" class="home-icon position-absolute" style="left: 190px;" data-bs-toggle="modal"
+                    data-bs-target="#statusModalTag">
+                    <i class="fas fa-tag"></i>
+                </a>
+
+                <!-- Delete Confirmation Modal -->
+                <div class="modal fade" id="deleteModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Confirm Delete</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>Are you sure you want to delete this laundry list?</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <form action="{{ url('/laundry/admin/adminDelete/' . $list->id) }}" method="POST"
+                                    class="d-inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Modal -->
+                <div class="modal fade" id="statusModalTag" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Tag as</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form action="{{ url('/laundry/tag-as/' . $list->id) }}" method="POST">
+                                    @csrf
+                                    <div class="mb-3">
+                                        <select name="status" class="form-select">
+                                            <option value="picked up">Picked Up</option>
+                                            <option value="inhouse">In House</option>
+                                            <option value="void">Void</option>
+                                        </select>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="submit" class="btn btn-primary">Update</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endif
 
             <h2 class="text-center mt-5">{{ $list->customer->name }}</h2>
             <table class="table table-bordered table-hover text-center">
@@ -191,8 +258,7 @@
                 aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <form id="statusForm" method="POST"
-                            action="{{ url('/laundry/update-status/' . $list->id) }}">
+                        <form id="statusForm" method="POST" action="{{ url('/laundry/update-status/' . $list->id) }}">
                             @csrf
                             @method('POST')
                             <div class="modal-header">

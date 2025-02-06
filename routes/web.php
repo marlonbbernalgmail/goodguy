@@ -123,6 +123,7 @@ Route::middleware('auth')->group(function () {
                         Route::delete('/payment/delete/{id}', 'adminDeletePayment');
                         Route::delete('/payment/delete2/{id}', 'adminDeletePayment2');
                     });
+                    Route::post('/tag-as/{id}', 'tagAs');
                 });
             });
         });
@@ -304,9 +305,22 @@ Route::middleware('auth')->group(function () {
         });
 
         Route::prefix('finances')->group(function () {
+
             Route::controller(\App\Http\Controllers\Finance\FinanceController::class)->group(function () {
                 Route::get('/', 'index');
             });
+
+            Route::controller(\App\Http\Controllers\Finance\CashFlowController::class)->group(function () {
+                Route::prefix('cashflow')->group(function () {
+                    Route::get('/', 'index');
+                    Route::middleware(['role:super admin'])->group(function () {
+                        Route::post('/store', 'store');
+                        Route::put('/update', 'update');
+                        Route::delete('/delete/{id}', 'delete');
+                    });
+                });
+            });
+
 
             Route::controller(\App\Http\Controllers\Finance\ProductController::class)->group(function () {
                 Route::prefix('products')->group(function () {

@@ -45,6 +45,13 @@ class StockController extends Controller
             }
         }
     
+        if ($request->has('company') && $request->company) {
+            if ($request->company == '__empty') {
+                $query->whereNull('econosave_item_stocks.company');
+            } else {
+                $query->where('econosave_item_stocks.company', $request->company);
+            }
+        }
     
         // Paginate results
         $products = $query->paginate(20);
@@ -67,11 +74,18 @@ class StockController extends Controller
             ->orderBy('category', 'asc')
             ->pluck('category');
 
+        // Fetch unique companies from item_stocks table
+        $companies = EconosaveItemStock::select('company')
+            ->distinct()
+            ->whereNotNull('company')
+            ->orderBy('company', 'asc')
+            ->pluck('company');
 
         // Return the view with search and filter parameters
-        return view('stocks.all', compact('products','categories'))
+        return view('stocks.all', compact('products', 'categories', 'companies'))
             ->with('search', $request->search)
-            ->with('category', $request->category);
+            ->with('category', $request->category)
+            ->with('company', $request->company);
     }
     
     public function update(Request $request, $id)

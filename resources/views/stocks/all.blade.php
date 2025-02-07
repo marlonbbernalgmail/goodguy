@@ -79,13 +79,25 @@
         <form method="GET" action="" class="mb-3">
             <div class="row">
                 <!-- Search Input -->
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <input type="text" name="search" class="form-control" 
                            placeholder="Search products..." value="{{ request('search') }}">
                 </div>
 
+                <!-- Company Dropdown -->
+                <div class="col-md-3">
+                    <select name="company" class="form-control">
+                        <option value="">All Companies</option>
+                        @foreach ($companies as $company)
+                            <option value="{{ $company }}" {{ request('company') == $company ? 'selected' : '' }}>
+                                {{ $company }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
                 <!-- Category Dropdown -->
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <select name="category" class="form-control">
                         <option value="">All Categories</option>
                         <option value="__empty" {{ request('category') == '__empty' ? 'selected' : '' }}>Empty Category</option>

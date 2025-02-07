@@ -202,7 +202,8 @@ class StockController extends Controller
             'econosave_items.*',
             'econosave_item_stocks.count as count',
             'econosave_item_stocks.category as category',
-            'econosave_item_stocks.company as company'
+            'econosave_item_stocks.company as company',
+            'econosave_item_stocks.stock_lo as stock_lo'
         )
         ->leftJoin('econosave_item_stocks', 'econosave_items.stock_id', '=', 'econosave_item_stocks.id');
     
@@ -308,5 +309,33 @@ class StockController extends Controller
         ]);
     }
     
+    public function updateStockLo(Request $request, $id)
+    {
+
+        $stock = EconosaveItemStock::findOrFail($id);
+        $stock->update(['stock_lo' => $request->input('stock_lo')]);
     
+        return response()->json(['success' => true]);
+    }
+
+    public function stockAlert(Request $request)
+    {
+        $categories = EconosaveItemStock::select('category')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category');
+    
+        $query = EconosaveItem::with('stock')
+            ->whereHas('stock', function ($query) use ($request) {
+                $query->where('count', '<=', DB::raw('stock_lo'));
+                if ($request->has('category') && $request->category !== 'all') {
+                    $query->where('category', $request->category);
+                }
+            });
+    
+        $products = $query->get();
+    
+        return view('stocks.stock_alert', compact('products', 'categories'));
+    }
+
 }

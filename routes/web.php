@@ -295,11 +295,13 @@ Route::middleware('auth')->group(function () {
                 Route::get('/allProducts', 'allProducts');
                 Route::get('/filtered', 'filtered');
                 Route::get('/sales/{id}', 'dailySales');
+                Route::get('/stockAlert', 'stockAlert');
                 Route::middleware(['role:super admin, admin'])->group(function () {
                     Route::post('/product/update/{id}', 'update');
                 });
                 Route::middleware(['role:super admin'])->group(function () {
                     Route::post('/updateCount/{id}', 'updateCount');
+                    Route::post('/updateStockLo/{id}', 'updateStockLo');
                 });
             });
         });

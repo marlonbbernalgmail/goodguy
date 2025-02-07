@@ -134,6 +134,12 @@
           <span>Home</span>
         </a>
       </div>
+      <div class="col-4">
+        <a href="{{ url('/stocks/stockAlert') }}" class="dashboard-button w-100">
+          <i class="fas fa-exclamation-triangle menu-icon"></i>
+          <span>Stock Alert</span>
+        </a>
+      </div>
     </div>
   </div>
 

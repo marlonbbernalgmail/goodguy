@@ -324,8 +324,14 @@ class DeliveryController extends Controller
             // Calculate SRP (Sales Recommended Price)
             $srp = ($product->unit_price / $qtyPerUnit) * $bundle * 1.05;
 
-            if($totalPaid > 0 && $product->unit_price > 0){
-                $qty = round($totalPaid / $product->unit_price);
+            // Ensure numeric values and prevent division errors
+            $totalPaid = floatval($totalPaid);
+            $unitPrice = floatval($product->unit_price);
+
+            if ($totalPaid > 0 && $unitPrice > 0) {
+                $qty = round($totalPaid / $unitPrice);
+            } else {
+                $qty = 0;  // Default if values invalid
             }
     
             // Store item code, product name, unit price, and existence status in the array

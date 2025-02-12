@@ -44,9 +44,13 @@
                                 <td>
                                     <a href="{{ url('/finances/deliveries/details/' . $finance->id) }}" 
                                        class="btn btn-info btn-sm">Details</a>
-                                    @if ($finance->stocks_updated)
-                                        <span class="badge bg-success">Stock Updated</span>
-                                    @endif
+                                       @if ($finance->stocks_updated)
+                                        <!-- Label if stocks are already updated -->
+                                            <label class="badge bg-success">Stock Updated</label>
+                                        @else
+                                            <!-- Button if stocks are not updated yet -->
+                                            <a href="{{ url('/finances/deliveries/update-stocks/'. $finance->id) }}" class="btn btn-primary btn-sm">Update Stocks</a>
+                                        @endif
                                 </td>
                             </tr>
                         @empty

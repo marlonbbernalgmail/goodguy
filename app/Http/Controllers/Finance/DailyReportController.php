@@ -63,7 +63,7 @@ class DailyReportController extends Controller
         });
     
         // Pass the merged data and pagination links to the view
-        return view('finances.dailyReport.index', compact('mergedData', 'currentTime', 'sales'));
+        return view('finances.dailyReport.index', compact('mergedData', 'sales', 'cashIn', 'cashout', 'dailyCashTracker', 'currentTime'));
     }
     
     

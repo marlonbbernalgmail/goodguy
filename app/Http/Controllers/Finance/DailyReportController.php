@@ -15,6 +15,9 @@ class DailyReportController extends Controller
 
     public function index()
     {
+        $currentTime = Carbon::now()->format('F j, Y g:i A');
+
+        
         // Fetch the daily sales report, grouped by batch_date
         $sales = GroceryTransaction::selectRaw('batch_date, SUM(total) as daily_total')
             ->where('status', 'paid')
@@ -60,7 +63,7 @@ class DailyReportController extends Controller
         });
     
         // Pass the merged data and pagination links to the view
-        return view('finances.dailyReport.index', compact('mergedData', 'sales', 'cashIn', 'cashout', 'dailyCashTracker'));
+        return view('finances.dailyReport.index', compact('mergedData', 'currentTime', 'sales'));
     }
     
     

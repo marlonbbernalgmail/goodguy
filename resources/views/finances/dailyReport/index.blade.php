@@ -16,6 +16,10 @@
             </button>
         </div>
 
+        <div class="current-time position-absolute" style="right: 20px; top: 20px;">
+            {{ $currentTime }}
+        </div>
+
         <!-- Display sales, total cash, and total cashout in the same table -->
         <div class="card p-4 mb-4">
             <div class="table-responsive">

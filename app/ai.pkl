@@ -1,0 +1,36 @@
+import pandas as pd
+import numpy as np
+from sklearn.linear_model import LinearRegression
+import pickle
+
+# Sample sales data (Date, Sales)
+data = {
+    "day": np.arange(1, 101),  # Last 100 days
+    "sales": [9, 13.5, 7, 7.5, 9, 8, 3.5, 13, 6, 5.5, 6.5, 16, 17.5, 8,
+               11.5, 4.5, 10, 10.5, 10.5, 15.5, 14.5, 13.5, 18.5, 7.5, 7.5, 3.5, 11, 9,
+               11, 3.5, 6, 12.5, 15, 18, 6.5, 7.5, 6.5, 3.5, 13.5, 9, 17, 7,
+               8.5, 8, 2, 6, 9, 8, 12, 17, 9.5, 3.5, 4.5, 6.5, 13, 9, 7.5,
+               6, 16.5, 10.5, 4, 12, 9.5, 9, 13, 14, 11.5, 7, 10, 8, 0.5, 12,
+               16.5, 19.5, 22, 11, 1.5, 18.5, 17, 11, 4.5, 10, 10, 6.5]
+}
+
+# Convert to DataFrame
+df = pd.DataFrame(data)
+
+# Train a simple Linear Regression model
+X = df["day"].values.reshape(-1, 1)
+y = df["sales"].values
+model = LinearRegression()
+model.fit(X, y)
+
+# Save the trained model
+with open("sales_prediction_model.pkl", "wb") as f:
+    pickle.dump(model, f)
+
+# Predict sales for the next 7 days
+future_days = np.arange(101, 108).reshape(-1, 1)
+predictions = model.predict(future_days)
+
+# Display predicted sales
+df_predictions = pd.DataFrame({"day": future_days.flatten(), "predicted_sales": predictions})
+print(df_predictions)

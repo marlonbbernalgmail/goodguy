@@ -80,8 +80,8 @@
           { name: 'Employees', icon: 'fas fa-user-friends', route: '/employee', disabled: 'false', is_inertial_link: 'false' },
           { name: 'Suppliers', icon: 'fas fa-user-tie', route: '/suppliers', disabled: 'false', is_inertial_link: 'false' },
           { name: 'Deliveries', icon: 'fas fa-motorcycle', route: '/delivery', disabled: 'false', is_inertial_link: 'false' },
-          { name: 'Return', icon: 'fas fa-undo', route: '#', disabled: 'true', is_inertial_link: 'true' },
-          { name: 'Logout', icon: 'fas fa-sign-out-alt', route: '#', disabled: 'true', is_inertial_link: 'true' },
+          { name: 'Logs', icon: 'fas fa-history', route: '/logs', disabled: 'false', is_inertial_link: 'false' },
+          { name: 'Logout', icon: 'fas fa-sign-out-alt', route: '#', disabled: 'true', is_inertial_link: 'true' }, 
         ],
       };
     },

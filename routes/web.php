@@ -28,6 +28,7 @@ use App\Http\Controllers\RcController;
 | be assigned to the "web" middleware group. Make something great!
 |
 */
+Route::get('/test/ai', [\App\Http\Controllers\Test\AiController::class, 'index']);
 
 Route::get('/dashboard', function () {
     return view('dashboard');
@@ -302,6 +303,20 @@ Route::middleware('auth')->group(function () {
                 Route::middleware(['role:super admin'])->group(function () {
                     Route::post('/updateCount/{id}', 'updateCount');
                     Route::post('/updateStockLo/{id}', 'updateStockLo');
+                });
+            });
+        });
+
+        Route::prefix('logs')->group(function () {
+            Route::controller(\App\Http\Controllers\Logs\LogsController::class)->group(function () {
+                Route::get('/', 'index');
+            });
+            Route::prefix('cash-movements')->group(function () {
+                Route::controller(\App\Http\Controllers\Logs\CashMovementsController::class)->group(function () {
+                    Route::get('/', 'index');
+                    Route::middleware(['role:super admin'])->group(function () {
+                        Route::post('/store', 'store');
+                    });
                 });
             });
         });

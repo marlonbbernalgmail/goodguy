@@ -95,4 +95,30 @@ class TagController extends Controller
         return response()->json(['message' => 'Transaction marked as paid successfully.'], 200);
     }
 
+    public function markAllAsPaid(Request $request)
+    {
+        $user = Auth::user();
+        $dataType = $request->dataType;
+
+        if ($dataType !== 'cafe' && $user->role !== 'super admin') {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        $query = GroceryTransaction::where('status', $dataType);
+
+        $grandTotal = $query->sum('total');
+        $query->update(['status' => 'paid']);
+
+        CashOnhand::create([
+            'amount' => $grandTotal,
+            'from' => 'sales',
+            'batch_date' => Carbon::now()->format('Ymd')
+        ]);
+
+        return response()->json([
+            'message' => 'All transactions marked as paid successfully.',
+            'grandTotal' => $grandTotal
+        ], 200);
+    }
+
 }

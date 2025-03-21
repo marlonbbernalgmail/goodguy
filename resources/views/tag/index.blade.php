@@ -52,7 +52,9 @@
                         @endforeach
                     </select>
                 </form>
+                
             </div>
+            <button class="btn btn-success me-2" onclick="markAllAsPaid()">Mark All as Paid</button>
             <div class="scoreboard">
                 Total: &#8369; {{ number_format($grandTotal, 2) }}
             </div>
@@ -166,6 +168,36 @@
             const transactionModal = new bootstrap.Modal(document.getElementById('transactionModal'));
             loadModalTable(transactionId);
             transactionModal.show();
+        }
+
+        function markAllAsPaid() {
+            // Retrieve the selected data type value from the form
+            const dataTypeElement = document.querySelector('select[name="dataType"]');
+            const dataType = dataTypeElement ? dataTypeElement.value : '';
+            
+            if (confirm('Are you sure you want to mark all transactions as paid for "' + dataType + '"?')) {
+                fetch(`{{ url('tags/mark-all-as-paid') }}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    },
+                    body: JSON.stringify({ dataType: dataType })
+                })
+                .then(response => {
+                    if (response.ok) {
+
+                        alert('All transactions marked as paid successfully.');
+                        location.reload();
+                    } else {
+                        alert('Failed to mark all transactions as paid.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred while processing the request.');
+                });
+            }
         }
     
     </script>

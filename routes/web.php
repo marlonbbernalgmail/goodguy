@@ -286,7 +286,8 @@ Route::middleware('auth')->group(function () {
                 Route::get('/', 'index');
                 Route::post('/', 'index');
                 Route::get('/transaction-details/{id}', 'getTransactionDetails');
-                Route::post('/pay-transaction/{id}', 'markAsPaid');
+                Route::post('/pay-transaction/{id}', 'markAsPaid');     
+                Route::post('mark-all-as-paid', 'markAllAsPaid');
             });
         });
 

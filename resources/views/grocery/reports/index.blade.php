@@ -134,6 +134,12 @@
           <span>Home</span>
         </a>
       </div>
+      <div class="col-4">
+        <a href="{{ url('/grocery/reports/cash-registry') }}" class="dashboard-button w-100">
+          <i class="fas fa-cash-register menu-icon"></i>
+          <span>Cash Register</span>
+        </a>
+      </div>
     </div>
   </div>
 

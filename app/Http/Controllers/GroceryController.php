@@ -11,17 +11,21 @@ use App\Models\Reminder;
 use Carbon\Carbon;
 use App\Getters\Tags;
 use App\Services\UpdateStockServices;
+use App\Services\CashRegisterServices;
 
 class GroceryController extends Controller
 {
 
     protected Tags $tags;
     protected UpdateStockServices $updateStocks;
+    protected CashRegisterServices $cashRegister;
+
     
-    public function __construct(Tags $tags, UpdateStockServices $updateStocks)
+    public function __construct(Tags $tags, UpdateStockServices $updateStocks, CashRegisterServices $cashRegister)
     {
         $this->tags = $tags;
         $this->updateStocks = $updateStocks;
+        $this->cashRegister = $cashRegister;
     }
 
     public function index(Request $request)
@@ -122,6 +126,8 @@ class GroceryController extends Controller
             'from' => 'sales',
             'batch_date' => Carbon::now()->format('Ymd')
         ]);
+
+        $this->cashRegister->add($r->total);
         return redirect()->route('grocery-index');
     }
 

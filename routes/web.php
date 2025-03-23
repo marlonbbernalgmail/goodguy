@@ -205,6 +205,9 @@ Route::middleware('auth')->group(function () {
                     Route::post('/update-item-quantity', 'updateItemQuantity');
                     Route::post('/delete-item', 'deleteItem');
                     Route::post('/pay-via-gcash', 'payViaGcash');
+                    Route::get('/cash-registry', 'cashRegistry');
+                    Route::post('/cash-registry/reset', 'resetCashRegistry');
+                    Route::post('/cash-registry/update', 'updateCashRegistryFunds');
                 });
             });
         });
@@ -377,8 +380,11 @@ Route::middleware('auth')->group(function () {
                 Route::prefix('gcash')->group(function () {
                     Route::get('/', 'index');
                     Route::post('/store', 'store');
-                    Route::delete('delete/{id}', 'destroy');
-                    Route::put('update', 'update');
+                    Route::group(['middleware' => ['prevent.old.modification']], function () {
+                        Route::delete('delete/{id}', 'destroy');
+                        Route::put('update', 'update');
+                    });
+                    
                 });
             });
             Route::controller(\App\Http\Controllers\Finance\DailyReportController::class)->group(function () {

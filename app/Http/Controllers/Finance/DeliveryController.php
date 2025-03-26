@@ -121,6 +121,39 @@ class DeliveryController extends Controller
         }
     }
 
+    
+    public function storeByBarCode(Request $request, $financeId)
+    {
+        $request->validate([
+            'barcode' => 'required',
+            'supplier_id' => 'required|exists:suppliers,id'
+        ]);
+
+        $finance = Finance::findOrFail($financeId);
+
+        $product = Product::where('barcode', $request->barcode)
+            ->where('supplier_id', $request->supplier_id)
+            ->first();
+
+            if ($product) {
+                // If the product is found, create the delivery detail
+                DeliveryDetail::create([
+                    'product_id' => $product->id,
+                    'unit_price' => $product->unit_price,
+                    'finance_id' => $finance->id,
+                ]);
+    
+                return redirect(url('finances/deliveries/details/'.$financeId))
+                                ->with('success', 'Delivery Detail added successfully!');
+            } else {
+    
+                return redirect(url('finances/products/add/'.$request->supplier_id))
+                                ->with('error', 'Item code not found. Please add a new product.')
+                                ->withInput();
+            }
+    
+    }
+
     public function deleteDeliveryDetail($financeId, $detailId)
     {
 

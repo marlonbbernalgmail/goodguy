@@ -6,6 +6,20 @@
     <div class="mt-5">
         <h1>Delivery Details</h1>
 
+        <!-- Direct Add by Barcode Input -->
+        @if(!$finance->stocks_updated)
+        <form id="barcodeForm" method="POST" action="{{ url('finances/deliveries/details/' . $finance->id . '/storeByBarCode') }}">
+            @csrf
+            <div class="mb-3">
+                <label for="barcodeInput" class="form-label">Add Item by Barcode</label>
+                <input type="text" id="barcodeInput" name="barcode" class="form-control" placeholder="Scan barcode and press Enter" autofocus>
+                <input type="hidden" name="quantity" value="1">
+                <input type="hidden" name="supplier_id" value="{{ $finance->supplier_id }}">
+                <input type="hidden" name="finance_id" value="{{ $finance->id }}">
+            </div>
+        </form>
+        @endif
+
         <!-- Display delivery details -->
         <div class="card p-4 mb-4">
             <h3>Delivery Information</h3>
@@ -66,7 +80,7 @@
                                 <td>{{ $detail->product->item_code }}</td>
                                 <td>
                                     @if(!$finance->stocks_updated)
-                                        <input type="input" class="editable" data-field="barcode"
+                                        <input type="text" class="editable" data-field="barcode"
                                             value="{{ $detail->product->barcode }}" data-id="{{ $detail->id }}"
                                             style="max-width: 120px;">
                                     @else
@@ -102,9 +116,8 @@
                                 </td>
                                 @if(!$finance->stocks_updated)
                                 <td>
-                                    <form action="{{ url('finances/deliveries/details/'.$detail->id) }}" method="POST" class="d-inline">
+                                    <form action="{{ url('finances/deliveries/details/'. $finance->id . '/delete/'.$detail->id) }}" method="POST" class="d-inline">
                                         @csrf
-                                        @method('DELETE')
                                         <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                                     </form>
                                 </td>
@@ -123,6 +136,7 @@
             <!-- Action Buttons Grouped at the Bottom Right -->
             <div class="d-flex justify-content-end gap-2 mt-3">
                 @if(!$finance->stocks_updated)
+                     
                     <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#addByCodeModal">Add by Code</button>
                     <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#bulkUploadModal">Bulk Upload</button>
                     <a href="{{ url('finances/deliveries/details/select-products/' . $finance->id) }}"
@@ -203,6 +217,14 @@
 
 @section('scripts')
     <script>
+        // // Submit the barcode form when Enter is pressed in the barcode input.
+        // document.getElementById('barcodeInput').addEventListener('keyup', function(e) {
+        //     if (e.key === 'Enter') {
+        //         e.preventDefault();
+        //         document.getElementById('barcodeForm').submit();
+        //     }
+        // });
+
         // Handle dynamic updates when input fields are changed
         document.querySelectorAll('.editable').forEach(function(input) {
             input.addEventListener('blur', function() {

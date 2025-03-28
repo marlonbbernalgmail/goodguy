@@ -80,9 +80,7 @@ class DeliveryController extends Controller
 
         $deliveryDetails = $finance->deliveryDetails;
 
-
         $totalFromDeliveryDetails = $finance->deliveryDetails->sum('amount');
-
 
         return view('finances.delivery-details', compact('finance', 'deliveryDetails', 'totalFromFinance', 'totalFromDeliveryDetails'));
     }
@@ -129,6 +127,9 @@ class DeliveryController extends Controller
             'supplier_id' => 'required|exists:suppliers,id'
         ]);
 
+        $qty = 1;
+        
+
         $finance = Finance::findOrFail($financeId);
 
         $product = Product::where('barcode', $request->barcode)
@@ -136,11 +137,12 @@ class DeliveryController extends Controller
             ->first();
 
             if ($product) {
-                // If the product is found, create the delivery detail
                 DeliveryDetail::create([
                     'product_id' => $product->id,
                     'unit_price' => $product->unit_price,
                     'finance_id' => $finance->id,
+                    'quantity' => $qty,
+                    'amount' => $product->unit_price * $qty,
                 ]);
     
                 return redirect(url('finances/deliveries/details/'.$financeId))
@@ -493,26 +495,44 @@ class DeliveryController extends Controller
 
         $detail = DeliveryDetail::find($request->id);
 
+
+        switch($request->field){
+            case 'quantity':
+                $detail->quantity = $request->value;
+                $detail->amount = $detail->unit_price  * $request->value;
+                $detail->save();
+                break;
+            case 'unit_price':
+                    $qty = $detail->quantity ? $detail->quantity : 1;
+                    $qtyPerUnit = $detail->product->qty_per_unit ?? 1;
+                    $value = $request->value;
+                    $detail->quantity = $qty;
+                    $detail->unit_price = $value;
+                    $detail->amount = $value * $qty;
+                    $detail->product->qty_per_unit = $qtyPerUnit;
+                    $detail->product->unit_price = $value;
+                    $detail->save();
+                    $detail->product->save();
+                break;
+            case 'qty_per_unit':
+                $detail->product->qty_per_unit = $request->value;
+                $detail->product->save();
+                break;
+            case 'bundle':
+                    $detail->product->bundle = $request->value;
+                    $detail->product->save();
+                break;
+        }
+
         if(in_array($request->field, ['amount', 'quantity'])){
             $detail->{$request->field} = $request->value;
             $detail->save();
         }
 
-        if(in_array($request->field, ['unit_price', 'qty_per_unit', 'barcode', 'bundle','barcode'])){
-            $detail->product->{$request->field} = $request->value;
-            $detail->product->save();
-        }
+        $srp = number_format(($detail->unit_price / $detail->product->qty_per_unit) * $detail->product->bundle * 1.05, 2);
+        $detail->load('product');
 
-        if($request->field == 'unit_price'){
-            $detail->{$request->field} = $request->value;
-            $detail->product->{$request->field} = $request->value;
-            $detail->save();
-            $detail->product->save();
-        }
-
-        
-    
-        return response()->json(['success' => true]);
+        return response()->json(['success' => true, 'data' => $detail, 'srp' => $srp]);
 
     }
 

@@ -56,18 +56,22 @@
                         @foreach ($deliveryDetails as $detail)
                             <tr id="row-{{ $detail->id }}">
                                 <td>
-                                    <p class="editable" data-field="product_name" data-id="{{ $detail->id }}" style="white-space: normal; word-wrap: break-word; width: 100px;">
-                                        {{ $detail->product->product_name }}
-                                    </p>
+                                    <input type="text" 
+                                        class="editable" 
+                                        data-field="product_name" 
+                                        data-id="{{ $detail->id }}" 
+                                        value="{{ $detail->product->product_name }}"
+                                        style="width: 100%; white-space: normal; word-wrap: break-word;">
                                 </td>
 
                                 <td>
-                                    {{ number_format(($detail->unit_price / $detail->product->qty_per_unit) * $detail->product->bundle * 1.05, 2) }}
+                                    <input class="srp" style="max-width: 80px;" type="text" value="{{ number_format(($detail->unit_price / $detail->product->qty_per_unit) * $detail->product->bundle * 1.05, 2) }}" readonly>
+                                    
                                 </td>
 
                                 <td>
                                     <input type="number" class="editable" data-field="unit_price" style="max-width: 80px;"
-                                        value="{{ $detail->unit_price }}" data-id="{{ $detail->id }}" readonly>
+                                        value="{{ $detail->unit_price }}" data-id="{{ $detail->id }}">
                                 </td>
                                 <td>
                                     @if(!$finance->stocks_updated)
@@ -217,32 +221,31 @@
 
 @section('scripts')
     <script>
-        // // Submit the barcode form when Enter is pressed in the barcode input.
-        // document.getElementById('barcodeInput').addEventListener('keyup', function(e) {
-        //     if (e.key === 'Enter') {
-        //         e.preventDefault();
-        //         document.getElementById('barcodeForm').submit();
-        //     }
-        // });
-
-        // Handle dynamic updates when input fields are changed
+        // Loop through all input elements with the "editable" class.
         document.querySelectorAll('.editable').forEach(function(input) {
-            input.addEventListener('blur', function() {
-                const field = input.getAttribute('data-field');
-                const value = input.value;
-                const id = input.getAttribute('data-id');
-
-                // Send AJAX request to update the field value
-                updateField(field, value, id);
+            // Store the current value on focus.
+            input.addEventListener('focus', function() {
+                input.dataset.oldValue = input.value;
             });
 
+            // On blur, check if the value changed; if yes, update the field.
+            input.addEventListener('blur', function() {
+                if (input.dataset.oldValue !== input.value) {
+                    const field = input.getAttribute('data-field');
+                    const value = input.value;
+                    const id = input.getAttribute('data-id');
+                    updateField(field, value, id);
+                }
+            });
+
+            // Optional: move to the next input on Enter key press.
             input.addEventListener('keyup', function(e) {
                 if (e.key === 'Enter') {
-                    // Move to the next row in the same column
                     const nextRow = input.closest('tr').nextElementSibling;
                     if (nextRow) {
                         const nextInput = nextRow.querySelector(
-                            `input[data-field="${input.getAttribute('data-field')}"]`);
+                            `input[data-field="${input.getAttribute('data-field')}"]`
+                        );
                         if (nextInput) {
                             nextInput.focus();
                         }
@@ -251,32 +254,84 @@
             });
         });
 
+        // Function to update the field using AJAX
         function updateField(field, value, id) {
             const url = "{{ url('finances/deliveries/details/update') }}";
-
             fetch(url, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                    },
-                    body: JSON.stringify({
-                        field: field,
-                        value: value,
-                        id: id
-                    })
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        console.log(`${field} updated successfully`);
-                    } else {
-                        alert('Error updating data');
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                });
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                },
+                body: JSON.stringify({ field: field, value: value, id: id })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Refresh the entire row with updated data.
+                    updateRow(id, data.data);
+                } else {
+                    alert('Error updating data');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+
+        // Function to update the row's cells with the latest data from the server.
+        // Expected updatedData contains keys such as:
+        // updatedData.unit_price, updatedData.quantity, updatedData.amount,
+        // and updatedData.product (with product_name, bundle, barcode, qty_per_unit)
+        function updateRow(id, updatedData) {
+            const row = document.getElementById('row-' + id);
+            if (!row || !updatedData) return;
+
+            // Update product_name
+            let productNameInput = row.querySelector('input[data-field="product_name"]');
+            if (productNameInput) {
+                productNameInput.value = updatedData.product.product_name;
+            }
+
+            // Update unit_price
+            let unitPriceInput = row.querySelector('input[data-field="unit_price"]');
+            if (unitPriceInput) {
+                unitPriceInput.value = updatedData.unit_price;
+            }
+
+            // Update bundle
+            let bundleInput = row.querySelector('input[data-field="bundle"]');
+            if (bundleInput) {
+                bundleInput.value = updatedData.product.bundle;
+                let srp = row.querySelector('.srp');
+                if (srp) {
+                    srp.value = (updatedData.unit_price / updatedData.product.qty_per_unit) * updatedData.product.bundle * 1.05;
+                }
+            }
+
+            // Update barcode
+            let barcodeInput = row.querySelector('input[data-field="barcode"]');
+            if (barcodeInput) {
+                barcodeInput.value = updatedData.product.barcode;
+            }
+
+            // Update quantity
+            let quantityInput = row.querySelector('input[data-field="quantity"]');
+            if (quantityInput) {
+                quantityInput.value = updatedData.quantity;
+            }
+
+            // Update qty_per_unit
+            let qtyPerUnitInput = row.querySelector('input[data-field="qty_per_unit"]');
+            if (qtyPerUnitInput) {
+                qtyPerUnitInput.value = updatedData.product.qty_per_unit;
+            }
+
+            // Update amount
+            let amountInput = row.querySelector('input[data-field="amount"]');
+            if (amountInput) {
+                amountInput.value = updatedData.amount;
+            }
         }
     </script>
 @endsection

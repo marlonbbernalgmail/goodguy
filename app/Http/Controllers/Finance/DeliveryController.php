@@ -495,8 +495,15 @@ class DeliveryController extends Controller
 
         $detail = DeliveryDetail::find($request->id);
 
-
         switch($request->field){
+            case "barcode":
+                $detail->product->barcode = $request->value;
+                $detail->product->save();
+                break;
+            case 'product_name':
+                $detail->product->product_name = $request->value;
+                $detail->product->save();
+                break;
             case 'quantity':
                 $detail->quantity = $request->value;
                 $detail->amount = $detail->unit_price  * $request->value;

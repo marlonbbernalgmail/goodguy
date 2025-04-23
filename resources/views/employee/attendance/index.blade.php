@@ -17,9 +17,6 @@
             @foreach ($attendances as $attendance)
                 @if($attendance->employee)
                 <tr>
-                    <td>
-                        {{ $attendance->employee->first_name }} {{$attendance->employee->last_name}}
-                    </td>
                     <td>{{ $attendance->employee->first_name }} {{$attendance->employee->last_name}}</td>
                     <td>{{ $attendance->attendance_date }}</td>
                     <td>{{ ucfirst($attendance->attendance_type) }}</td>

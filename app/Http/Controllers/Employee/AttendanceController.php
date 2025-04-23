@@ -14,7 +14,6 @@ class AttendanceController extends Controller
         // Fetch all attendance records (you can add pagination or filtering as needed)
         $attendances = EmployeeAttendance::with('employee')->get();
         $employees = Employee::all();
-
         // Return the attendance view with the data
         return view('employee.attendance.index', compact('attendances','employees'));
     }

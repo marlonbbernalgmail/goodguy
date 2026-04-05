@@ -1,3 +1,33 @@
+# Goodguy
+
+## Start dev servers for LAN access (Windows PowerShell)
+1) Open PowerShell as Administrator and run to allow ports (optional but recommended):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\open-ports.ps1
+```
+
+2) Start Laravel in one terminal:
+
+```powershell
+cd c:\goodguy
+php artisan serve --host=0.0.0.0 --port=8000
+```
+
+3) Start the Vite dev server for LAN in another terminal:
+
+```powershell
+cd c:\goodguy
+npm run dev:lan
+```
+
+You can also start both in the background (PowerShell Admin) using the helper script:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start-dev-lan.ps1 -Background
+```
+
+This sets `VITE_HMR_HOST` automatically to the host's LAN IP and runs Vite bound to `0.0.0.0`.
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
